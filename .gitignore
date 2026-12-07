@@ -1,0 +1,8 @@
+node_modules/
+data/
+*.db
+*.db.tmp
+.env
+coverage/
+npm-debug.log*
+.DS_Store

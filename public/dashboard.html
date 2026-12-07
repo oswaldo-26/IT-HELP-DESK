@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard · IT Help Desk</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-slate-900 transition-transform lg:translate-x-0"></aside>
+  <div class="min-h-screen lg:pl-64">
+    <header class="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-slate-200 bg-white/90 px-4 backdrop-blur lg:px-8">
+      <button id="menuToggle" class="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden" aria-label="Menu">☰</button>
+      <h1 class="text-lg">Dashboard</h1>
+      <span id="slaMode" class="badge bg-slate-100 text-slate-600"></span>
+      <a href="/new-ticket" class="btn-primary btn-sm ml-auto">+ New ticket</a>
+    </header>
+
+    <main class="space-y-6 p-4 lg:p-8">
+      <section id="kpis" class="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
+        <div class="card card-pad h-24 animate-pulse"></div><div class="card card-pad h-24 animate-pulse"></div>
+        <div class="card card-pad h-24 animate-pulse"></div><div class="card card-pad h-24 animate-pulse"></div>
+        <div class="card card-pad h-24 animate-pulse"></div><div class="card card-pad h-24 animate-pulse"></div>
+      </section>
+
+      <section class="grid gap-6 xl:grid-cols-3">
+        <div class="card card-pad xl:col-span-2">
+          <h2 class="font-semibold">Tickets created vs resolved</h2>
+          <p class="text-xs text-slate-500">Last 14 days</p>
+          <div class="relative mt-4 h-64"><canvas id="dailyChart"></canvas></div>
+        </div>
+        <div class="card card-pad">
+          <h2 class="font-semibold">Tickets by status</h2>
+          <p class="text-xs text-slate-500">All tickets</p>
+          <div class="relative mt-4 h-64"><canvas id="statusChart"></canvas></div>
+        </div>
+      </section>
+
+      <section class="grid gap-6 xl:grid-cols-2">
+        <div class="card card-pad">
+          <h2 class="font-semibold">Average first response vs target</h2>
+          <p class="text-xs text-slate-500">Hours, by priority</p>
+          <div class="relative mt-4 h-64"><canvas id="responseChart"></canvas></div>
+        </div>
+        <div class="card card-pad">
+          <h2 class="font-semibold">Average resolution vs target</h2>
+          <p class="text-xs text-slate-500">Hours, by priority</p>
+          <div class="relative mt-4 h-64"><canvas id="resolutionChart"></canvas></div>
+        </div>
+      </section>
+
+      <section class="grid gap-6 xl:grid-cols-5">
+        <div class="card overflow-hidden xl:col-span-3">
+          <div class="flex items-center justify-between p-5 pb-3">
+            <h2 class="font-semibold">Technician performance</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-sm">
+              <thead class="table-head"><tr>
+                <th class="px-5 py-2">Technician</th><th class="px-3 py-2 text-right">Active</th><th class="px-3 py-2 text-right">Resolved</th>
+                <th class="px-3 py-2 text-right">Avg response</th><th class="px-3 py-2 text-right">Avg resolution</th><th class="px-5 py-2 text-right">On-time</th>
+              </tr></thead>
+              <tbody id="techRows" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card overflow-hidden xl:col-span-2">
+          <div class="flex items-center justify-between p-5 pb-3">
+            <h2 class="font-semibold">Overdue right now</h2>
+            <a href="/reports" class="text-sm font-medium text-indigo-600 hover:underline">Full report →</a>
+          </div>
+          <ul id="overdueList" class="divide-y divide-slate-100"></ul>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/vendor/chart.umd.min.js"></script>
+  <script type="module" src="/js/pages/dashboard.js"></script>
+</body>
+</html>

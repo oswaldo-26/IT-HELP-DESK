@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Overdue &amp; Reports · IT Help Desk</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-slate-900 transition-transform lg:translate-x-0"></aside>
+  <div class="min-h-screen lg:pl-64">
+    <header class="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-slate-200 bg-white/90 px-4 backdrop-blur lg:px-8">
+      <button id="menuToggle" class="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden" aria-label="Menu">☰</button>
+      <h1 class="text-lg">Overdue &amp; Reports</h1>
+      <a href="/api/reports/overdue?format=csv" class="btn-secondary btn-sm ml-auto">⬇ Export overdue CSV</a>
+    </header>
+
+    <main class="space-y-6 p-4 lg:p-8">
+      <section class="card overflow-hidden">
+        <div class="flex flex-wrap items-end justify-between gap-3 p-5 pb-3">
+          <div>
+            <h2 class="font-semibold">Overdue ticket report</h2>
+            <p id="generated" class="text-xs text-slate-500"></p>
+          </div>
+          <div class="flex gap-2" id="breachFilter">
+            <button class="btn-secondary btn-sm ring-2 ring-indigo-300" data-filter="all">All</button>
+            <button class="btn-secondary btn-sm" data-filter="response">No response yet</button>
+            <button class="btn-secondary btn-sm" data-filter="resolution">Resolution late</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="min-w-full text-sm">
+            <thead class="table-head"><tr>
+              <th class="px-5 py-3">Ticket</th><th class="px-3 py-3">Priority</th><th class="px-3 py-3">Status</th>
+              <th class="px-3 py-3">Assignee</th><th class="px-3 py-3">Breached</th><th class="px-3 py-3">Due</th>
+              <th class="px-3 py-3 text-right">Age</th><th class="px-5 py-3 text-right">Overdue by</th>
+            </tr></thead>
+            <tbody id="overdueRows" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card overflow-hidden">
+        <div class="p-5 pb-3">
+          <h2 class="font-semibold">Response &amp; resolution by priority</h2>
+          <p class="text-xs text-slate-500">Averages over all tickets compared with the SLA targets</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="min-w-full text-sm">
+            <thead class="table-head"><tr>
+              <th class="px-5 py-3">Priority</th><th class="px-3 py-3 text-right">Tickets</th><th class="px-3 py-3 text-right">Active</th>
+              <th class="px-3 py-3 text-right">Response target</th><th class="px-3 py-3 text-right">Avg response</th><th class="px-3 py-3 text-right">On-time response</th>
+              <th class="px-3 py-3 text-right">Resolution target</th><th class="px-3 py-3 text-right">Avg resolution</th><th class="px-5 py-3 text-right">On-time resolution</th>
+            </tr></thead>
+            <tbody id="priorityRows" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="/js/pages/reports.js"></script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in · IT Help Desk</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="min-h-screen">
+  <div class="flex min-h-screen">
+    <section class="hidden w-1/2 flex-col justify-between bg-slate-900 p-12 text-white lg:flex">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 font-bold">HD</div>
+        <span class="text-lg font-semibold">IT Help Desk</span>
+      </div>
+      <div class="max-w-md">
+        <h2 class="text-3xl font-semibold leading-tight">No more problems buried in chat threads.</h2>
+        <p class="mt-4 text-slate-300">Report an IT problem once, see who is working on it, and know exactly how long it took to respond and resolve.</p>
+        <ul class="mt-8 space-y-3 text-sm text-slate-300">
+          <li class="flex gap-3"><span class="text-indigo-400">●</span> Tickets with priority and SLA due dates</li>
+          <li class="flex gap-3"><span class="text-indigo-400">●</span> Assignment to technicians with a full status history</li>
+          <li class="flex gap-3"><span class="text-indigo-400">●</span> Response &amp; resolution time tracking and overdue reports</li>
+        </ul>
+      </div>
+      <p class="text-xs text-slate-500">CS-11 · IT Help Desk Ticketing System</p>
+    </section>
+
+    <section class="flex w-full items-center justify-center p-6 lg:w-1/2">
+      <div class="w-full max-w-sm">
+        <div class="mb-8 lg:hidden">
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 font-bold text-white">HD</div>
+        </div>
+        <h1>Log in</h1>
+        <p class="mt-1 text-sm text-slate-500">Use your office email and password.</p>
+
+        <form id="loginForm" class="mt-8 space-y-4" novalidate>
+          <div>
+            <label class="label" for="email">Email</label>
+            <input class="input" id="email" name="email" type="email" autocomplete="username" required>
+          </div>
+          <div>
+            <label class="label" for="password">Password</label>
+            <input class="input" id="password" name="password" type="password" autocomplete="current-password" required>
+          </div>
+          <p id="loginError" class="hidden rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700"></p>
+          <button id="loginBtn" class="btn-primary w-full" type="submit">Log in</button>
+        </form>
+
+        <div id="demoBox" class="mt-8 hidden rounded-xl border border-dashed border-slate-300 p-4">
+          <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Demo accounts</p>
+          <div class="mt-3 grid gap-2">
+            <button type="button" class="btn-secondary btn-sm justify-between" data-email="head@helpdesk.local" data-password="Head@12345"><span>IT Head</span><span class="text-slate-400">head@helpdesk.local</span></button>
+            <button type="button" class="btn-secondary btn-sm justify-between" data-email="tech1@helpdesk.local" data-password="Tech@12345"><span>Technician</span><span class="text-slate-400">tech1@helpdesk.local</span></button>
+            <button type="button" class="btn-secondary btn-sm justify-between" data-email="staff1@helpdesk.local" data-password="Staff@12345"><span>Office Staff</span><span class="text-slate-400">staff1@helpdesk.local</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script type="module" src="/js/pages/login.js"></script>
+</body>
+</html>

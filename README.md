@@ -1,0 +1,191 @@
+# CS-11 · IT Help Desk Ticketing System with Response-Time Tracking
+
+**Problem:** Office IT problems are reported through chat messages that get buried, and nobody knows
+how long each problem took to fix.
+
+**Solution:** A web-based help desk where office staff submit tickets with a priority, the IT head
+assigns them to technicians, every status change is logged, and the system measures **first-response
+time** and **resolution time** against SLA targets, with an **overdue ticket report**.
+
+| | |
+|---|---|
+| **Users** | Office staff, IT technicians, IT head |
+| **Stack** | Node.js, Express 5, SQLite (sql.js), Tailwind CSS, Chart.js, Jest + Supertest |
+| **Topics** | Date computations, functions, callbacks, async operations, middleware, REST API |
+| **Deploy** | Hostinger Node.js Web App (see [DEPLOY-HOSTINGER.md](DEPLOY-HOSTINGER.md)) |
+
+---
+
+## Quick start (local)
+
+```bash
+npm install
+npm start               # http://localhost:3000
+npm test                # 62 Jest + Supertest tests
+```
+
+On first start the database is created and filled with demo data (`SEED_DEMO=true`):
+
+| Role | Email | Password |
+|---|---|---|
+| IT head | head@helpdesk.local | Head@12345 |
+| Technician | tech1@helpdesk.local (also tech2, tech3) | Tech@12345 |
+| Office staff | staff1@helpdesk.local (also staff2–4) | Staff@12345 |
+
+`npm run reset-db` deletes the database and recreates the demo data.
+
+---
+
+## Features
+
+**Office staff**
+- Submit a ticket with title, category, priority (Low / Medium / High / Critical) and details
+- See the SLA targets before submitting
+- Follow their tickets: status, assignee, full history, time to response/resolution
+- Comment, cancel an unworked ticket, confirm a fix or reopen a resolved ticket
+
+**IT technicians**
+- Queue of all tickets with filters (status, priority, assignee, overdue, search by `HD-00012`)
+- Take unassigned tickets, move them through *In Progress → On Hold → Resolved*
+- Dashboard and overdue report
+
+**IT head**
+- Everything technicians can do, plus assign/reassign to any technician and change priority
+  (SLA due dates are recalculated)
+- Dashboard: KPIs, created-vs-resolved trend, status breakdown, average response/resolution vs
+  target per priority, technician performance
+- Overdue ticket report with CSV export
+- User management (add, edit role/department, reset password, disable)
+
+### Ticket workflow
+
+```
+open ──assign──▶ assigned ──▶ in_progress ◀──▶ on_hold
+  │                 │              │               │
+  └──cancel──▶ closed ◀──confirm── resolved ◀──────┘
+                                     │
+                                     └──reopen──▶ in_progress
+```
+
+### How times are measured
+
+| Timestamp | Set when |
+|---|---|
+| `created_at` | ticket submitted |
+| `assigned_at` | first assignment |
+| `first_response_at` | first action by IT on the ticket (status change or comment). Assignment alone does **not** count. |
+| `resolved_at` | marked resolved (cleared if reopened) |
+| `closed_at` | requester confirms, or ticket cancelled |
+
+- **Response time** = `first_response_at − created_at`
+- **Resolution time** = `resolved_at − created_at`
+- **Overdue** = still active and past `response_due_at` (no response yet) or `resolution_due_at`
+
+SLA targets (`src/utils/sla.js`):
+
+| Priority | Response | Resolution (24/7 clock) | Resolution (business hours) |
+|---|---|---|---|
+| Critical | 1 h | 4 h | 4 business hours |
+| High | 4 h (2 h business) | 1 day | 1 business day |
+| Medium | 8 h (4 h business) | 3 days | 3 business days |
+| Low | 24 h (1 business day) | 5 days | 5 business days |
+
+Set `SLA_MODE=business` to count only office hours (default Mon–Fri 08:00–17:00, Asia/Manila).
+A ticket filed Friday 16:00 with a 2-hour target is then due **Monday 09:00**.
+
+A background job (`src/services/overdueMonitor.js`) checks every minute and writes an
+**SLA alert** into the ticket history the first time a target is missed.
+
+---
+
+## Project structure
+
+```
+server.js                    entry file (Hostinger "Entry file")
+src/
+  app.js                     Express app: security headers, JSON, static files, routes
+  config.js                  environment variables
+  db.js                      SQLite (sql.js) wrapper: init, all/get/run, transactions, atomic save
+  seed.js                    demo data / first admin
+  validators.js              request-body validation
+  middleware/
+    auth.js                  JWT authenticate + requireRole(...roles)
+    common.js                request logger, validate(), 404, error handler
+  routes/index.js            REST API
+  services/
+    ticketService.js         workflow rules, timestamps, history
+    reportService.js         dashboard stats, overdue report, CSV
+    overdueMonitor.js        periodic SLA breach scan (setInterval + callbacks)
+    userService.js           users, bcrypt hashing (async)
+    notifier.js              EventEmitter for callbacks (email/SMS hooks go here)
+  utils/
+    time.js                  date computations (durations, business hours, time zones)
+    sla.js                   SLA targets, due dates, breach evaluation
+  styles/input.css           Tailwind source
+public/                      front-end pages (HTML + ES modules), built CSS, Chart.js
+tests/                       Jest + Supertest
+```
+
+### Where each topic appears
+
+| Topic | Examples |
+|---|---|
+| **Date computations** | `utils/time.js` – `diffMinutes`, `addBusinessMinutes`, `businessMinutesBetween`, `formatDuration`, `lastNDays`; `utils/sla.js` – due dates and overdue minutes |
+| **Functions** | Pure, tested helpers; higher-order `requireRole(...roles)` and `validate(validator)` return middleware |
+| **Callbacks** | `jwt.verify(token, secret, (err, payload) => …)`, `notifier.on('ticket:overdue', cb)`, `res.on('finish', cb)`, `setInterval` monitor, array callbacks (`map/filter/reduce`) |
+| **Async operations** | `async/await` start-up (`db.init` loads WebAssembly), `bcrypt.hash/compare`, `Promise.all` on the front end, `fetch` |
+| **Middleware** | helmet, JSON parser, cookie parser, request logger, `authenticate`, `requireRole`, `validate`, rate limiter, 404 and error handler |
+| **REST API** | see below |
+
+---
+
+## REST API
+
+All endpoints are under `/api`, return JSON, and (except login/health) need the session cookie
+or `Authorization: Bearer <token>`.
+
+| Method | Path | Who | Purpose |
+|---|---|---|---|
+| POST | `/auth/login` | public | `{email, password}` → cookie + token |
+| POST | `/auth/logout` | any | clear cookie |
+| GET | `/auth/me` | any | current user |
+| GET | `/health` | public | status check |
+| GET | `/meta` | any | categories, priorities, statuses, SLA targets |
+| GET | `/tickets` | any | list (`status`, `priority`, `category`, `assignee=me\|unassigned\|id`, `q`, `overdue=true`) |
+| POST | `/tickets` | any | `{title, description, category, priority}` |
+| GET | `/tickets/:id` | owner / IT | ticket + history + SLA |
+| PATCH | `/tickets/:id/assign` | IT | `{assigneeId}` |
+| PATCH | `/tickets/:id/status` | depends | `{status, note}` |
+| PATCH | `/tickets/:id/priority` | head | `{priority}` |
+| POST | `/tickets/:id/comments` | owner / IT | `{note}` |
+| GET | `/users/assignable` | IT | technicians + heads |
+| GET / POST | `/users` | head | list / create |
+| PATCH | `/users/:id` | head | update, reset password, disable |
+| GET | `/reports/summary` | IT | dashboard statistics |
+| GET | `/reports/overdue` | IT | overdue tickets (`?format=csv` to download) |
+
+Example:
+
+```bash
+TOKEN=$(curl -s -X POST localhost:3000/api/auth/login -H 'Content-Type: application/json' \
+  -d '{"email":"staff1@helpdesk.local","password":"Staff@12345"}' | node -pe 'JSON.parse(require("fs").readFileSync(0)).token')
+
+curl -X POST localhost:3000/api/tickets -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"title":"Printer jam","description":"2nd floor","category":"Printer","priority":"medium"}'
+```
+
+---
+
+## Changing the styles
+
+The compiled CSS is committed so the server needs no build step. After editing HTML classes or
+`src/styles/input.css`, rebuild it:
+
+```bash
+npm run build:css      # or: npm run watch:css
+```
+
+## Configuration
+
+See [.env.example](.env.example) for every setting (JWT secret, database path, demo data,
+SLA mode, office hours, time-zone offset, overdue scan interval).
