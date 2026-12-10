@@ -64,7 +64,7 @@ function renderShell(user, active) {
   const links = [
     isIT(user) && { href: '/dashboard', key: 'dashboard', label: 'Dashboard', icon: 'dashboard' },
     { href: '/tickets', key: 'tickets', label: isIT(user) ? 'All Tickets' : 'My Tickets', icon: 'tickets' },
-    { href: '/new-ticket', key: 'new', label: 'Report a Problem', icon: 'new' },
+    user.role === 'staff' && { href: '/new-ticket', key: 'new', label: 'Report a Problem', icon: 'new' },
     isIT(user) && { href: '/reports', key: 'reports', label: 'Overdue & Reports', icon: 'reports' },
     user.role === 'head' && { href: '/users', key: 'users', label: 'Users', icon: 'users' },
   ].filter(Boolean);

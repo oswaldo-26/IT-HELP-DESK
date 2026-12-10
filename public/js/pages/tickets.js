@@ -74,10 +74,12 @@ form.q.addEventListener('input', () => {
     document.getElementById('pageTitle').textContent = 'All Tickets';
     document.getElementById('assigneeWrap').classList.remove('hidden');
     document.getElementById('overdueWrap').classList.replace('hidden', 'flex');
-    document.querySelectorAll('.it-only').forEach((el) => el.classList.remove('hidden'));
-    document.querySelector('header a[href="/new-ticket"]').remove();
+        document.querySelectorAll('.it-only').forEach((el) => el.classList.remove('hidden'));
+    // IT technicians and the IT head do not submit tickets: no "+ New ticket" button.
+    document.getElementById('newTicketBtn').remove();
   } else {
     document.getElementById('pageTitle').textContent = 'My Tickets';
+    document.getElementById('newTicketBtn').classList.remove('hidden');
     form.status.value = '';
   }
   applyUrlFilters();
