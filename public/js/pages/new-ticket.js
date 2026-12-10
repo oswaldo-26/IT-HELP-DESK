@@ -5,7 +5,7 @@ const errorBox = document.getElementById('formError');
 const button = document.getElementById('submitBtn');
 
 (async () => {
-  await initPage('new');
+  await initPage('new', ['staff']);
   const meta = await getMeta();
   form.category.innerHTML = meta.categories.map((c) => `<option>${esc(c)}</option>`).join('');
 

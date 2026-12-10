@@ -94,7 +94,7 @@ router.get('/tickets', authenticate, (req, res) => {
   res.json({ tickets: tickets.listTickets(req.query, req.user) });
 });
 
-router.post('/tickets', authenticate, validate(v.newTicket), (req, res) => {
+router.post('/tickets', authenticate, requireRole('staff'), validate(v.newTicket), (req, res) => {
   const ticket = tickets.createTicket(req.body, req.user);
   res.status(201).json({ ticket });
 });
