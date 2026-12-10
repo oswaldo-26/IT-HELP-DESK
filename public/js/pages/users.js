@@ -8,6 +8,7 @@ const ROLE_CLASS = {
 };
 
 const form = document.getElementById('userForm');
+const dialog = document.getElementById('userDialog');
 const errorBox = document.getElementById('formError');
 let me;
 let users = [];
@@ -40,7 +41,6 @@ function resetForm() {
   document.getElementById('formTitle').textContent = 'Add a user';
   document.getElementById('saveBtn').textContent = 'Add user';
   document.getElementById('pwHint').textContent = 'At least 8 characters.';
-  document.getElementById('cancelEdit').classList.add('hidden');
   form.email.disabled = false;
   errorBox.classList.add('hidden');
 }
@@ -56,7 +56,7 @@ function startEdit(user) {
   document.getElementById('formTitle').textContent = `Edit ${user.name}`;
   document.getElementById('saveBtn').textContent = 'Save changes';
   document.getElementById('pwHint').textContent = 'Leave blank to keep the current password.';
-  document.getElementById('cancelEdit').classList.remove('hidden');
+  dialog.showModal();
   form.name.focus();
 }
 
@@ -76,7 +76,15 @@ document.getElementById('userRows').addEventListener('click', async (e) => {
   }
 });
 
-document.getElementById('cancelEdit').addEventListener('click', resetForm);
+document.getElementById('openUserDialog').addEventListener('click', () => {
+  resetForm();
+  dialog.showModal();
+  form.name.focus();
+});
+
+document.getElementById('closeDialog').addEventListener('click', () => dialog.close());
+document.getElementById('cancelForm').addEventListener('click', () => dialog.close());
+dialog.addEventListener('close', resetForm);
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -96,7 +104,7 @@ form.addEventListener('submit', async (e) => {
       await api('/users', { method: 'POST', body: { ...body, email: form.email.value, password: form.password.value } });
       toast('User added');
     }
-    resetForm();
+    dialog.close();
     load();
   } catch (err) {
     showError(errorBox, err.message);

@@ -15,8 +15,8 @@
       <h1 class="text-lg">Users</h1>
     </header>
 
-    <main class="grid gap-8 p-4 lg:p-8 xl:grid-cols-3">
-      <section class="users-table-section min-w-0 xl:col-span-2">
+    <main class="users-page-main flex min-h-[calc(100vh-4rem)] flex-col p-4 pb-24 lg:p-8 lg:pb-28">
+      <section class="users-table-section min-w-0 flex-1">
         <div class="overflow-x-auto border-y border-slate-200">
           <table class="min-w-full text-sm">
             <thead class="table-head"><tr>
@@ -27,34 +27,53 @@
           </table>
         </div>
       </section>
-
-      <section class="user-form-section h-fit">
-        <h2 id="formTitle" class="section-heading font-semibold">Add a user</h2>
-        <form id="userForm" class="space-y-4" novalidate>
-          <input type="hidden" id="userId">
-          <div><label class="label" for="name">Full name</label><input class="input" id="name" required></div>
-          <div><label class="label" for="email">Email</label><input class="input" id="email" type="email" required></div>
-          <div class="grid grid-cols-2 gap-3">
-            <div><label class="label" for="role">Role</label>
-              <select class="input" id="role">
-                <option value="staff">Office staff</option>
-                <option value="technician">IT technician</option>
-                <option value="head">IT head</option>
-              </select></div>
-            <div><label class="label" for="department">Department</label><input class="input" id="department"></div>
-          </div>
-          <div><label class="label" for="password">Password</label>
-            <input class="input" id="password" type="password" minlength="8" autocomplete="new-password">
-            <p id="pwHint" class="mt-1 text-xs text-slate-500">At least 8 characters.</p></div>
-          <p id="formError" class="hidden rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700"></p>
-          <div class="flex justify-end gap-2">
-            <button type="button" id="cancelEdit" class="btn-secondary hidden">Cancel</button>
-            <button type="submit" id="saveBtn" class="btn-primary">Add user</button>
-          </div>
-        </form>
-      </section>
     </main>
   </div>
+
+  <button id="openUserDialog" class="fixed bottom-5 right-5 z-30 inline-flex items-center gap-2 rounded-full bg-indigo-700 px-5 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-indigo-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 lg:bottom-7 lg:right-7">
+    <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 20 20" fill="none">
+      <path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    Add user
+  </button>
+
+  <dialog id="userDialog" class="user-dialog" aria-labelledby="formTitle">
+    <section class="rounded-xl bg-white p-5 shadow-2xl sm:p-6">
+      <div class="mb-5 flex items-start justify-between gap-4">
+        <div>
+          <h2 id="formTitle" class="text-lg font-semibold">Add a user</h2>
+          <p class="mt-1 text-sm text-slate-500">Create or update an account and its access role.</p>
+        </div>
+        <button type="button" id="closeDialog" class="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" aria-label="Close dialog">
+          <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 20 20" fill="none">
+            <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <form id="userForm" class="space-y-4" novalidate>
+        <input type="hidden" id="userId">
+        <div><label class="label" for="name">Full name</label><input class="input" id="name" required></div>
+        <div><label class="label" for="email">Email</label><input class="input" id="email" type="email" required></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="label" for="role">Role</label>
+            <select class="input" id="role">
+              <option value="staff">Office staff</option>
+              <option value="technician">IT technician</option>
+              <option value="head">IT head</option>
+            </select></div>
+          <div><label class="label" for="department">Department</label><input class="input" id="department"></div>
+        </div>
+        <div><label class="label" for="password">Password</label>
+          <input class="input" id="password" type="password" minlength="8" autocomplete="new-password">
+          <p id="pwHint" class="mt-1 text-xs text-slate-500">At least 8 characters.</p></div>
+        <p id="formError" class="hidden rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700"></p>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancelForm" class="btn-secondary">Cancel</button>
+          <button type="submit" id="saveBtn" class="btn-primary">Add user</button>
+        </div>
+      </form>
+    </section>
+  </dialog>
   <script type="module" src="/js/pages/users.js"></script>
 </body>
 </html>
