@@ -15,7 +15,6 @@ time** and **resolution time** against SLA targets, with an **overdue ticket rep
 | **Users** | Office staff, IT technicians, IT head |
 | **Stack** | Node.js, Express 5, SQLite (sql.js), Tailwind CSS, Chart.js, Jest + Supertest |
 | **Topics** | Date computations, functions, callbacks, async operations, middleware, REST API |
-| **Deploy** | Render (see [DEPLOY-HOSTINGER.md](DEPLOY-HOSTINGER.md)) |
 | **Architecture** | [System architecture diagram](SYSTEM-ARCHITECTURE.md) |
 
 ---
