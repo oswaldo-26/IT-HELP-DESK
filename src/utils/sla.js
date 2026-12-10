@@ -5,6 +5,7 @@
  */
 const config = require('../config');
 const time = require('./time');
+const holidays = require('../services/holidayService');
 
 /** Targets in minutes of a 24/7 calendar clock. */
 const CALENDAR_POLICY = {
@@ -27,7 +28,7 @@ const PRIORITIES = ['low', 'medium', 'high', 'critical'];
 function settings(overrides = {}) {
   return {
     mode: overrides.mode || config.slaMode,
-    business: overrides.business || config.businessHours,
+    business: overrides.business || { ...config.businessHours, holidays: holidays.dates() },
   };
 }
 

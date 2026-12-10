@@ -7,6 +7,7 @@ const fs = require('fs');
 const config = require('../src/config');
 const db = require('../src/db');
 const { seedIfEmpty } = require('../src/seed');
+const holidays = require('../src/services/holidayService');
 
 async function run() {
   const reset = process.argv.includes('--reset');
@@ -15,6 +16,7 @@ async function run() {
     console.log(`Deleted ${config.dbPath}`);
   }
   await db.init(config.dbPath);
+  await holidays.load();
   const result = await seedIfEmpty({ demo: reset ? true : config.seedDemo });
   console.log(`Seed result: ${result}`);
   db.close();
