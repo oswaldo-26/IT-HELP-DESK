@@ -25,7 +25,7 @@ time** and **resolution time** against SLA targets, with an **overdue ticket rep
 ```bash
 npm install
 npm start               # http://localhost:3000
-npm test                # 84 Jest + Supertest tests
+npm test                # 85 Jest + Supertest tests
 ```
 
 On first start the database is created and filled with demo data (`SEED_DEMO=true`).
@@ -91,7 +91,7 @@ for example `/var/data/helpdesk.db` for a disk mounted at `/var/data`.
 - Dashboard: KPIs, created-vs-resolved trend, status breakdown, average response/resolution vs
   target per priority, technician performance
 - Overdue ticket report with CSV export
-- User management (add, edit role/department, reset password, disable)
+- User management (add, edit role/department, reset password, disable, filter by role and department)
 
 ### Ticket workflow
 

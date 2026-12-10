@@ -16,6 +16,23 @@
     </header>
 
     <main class="users-page-main flex min-h-[calc(100vh-4rem)] flex-col p-4 pb-24 lg:p-8 lg:pb-28">
+      <form id="userFilters" class="ticket-filters mb-5 grid gap-4 md:grid-cols-3">
+        <div>
+          <label class="label" for="filterRole">Role</label>
+          <select class="input" id="filterRole">
+            <option value="">All roles</option>
+            <option value="staff">Office staff</option>
+            <option value="technician">IT technician</option>
+            <option value="head">IT head</option>
+          </select>
+        </div>
+        <div>
+          <label class="label" for="filterDepartment">Department</label>
+          <select class="input" id="filterDepartment">
+            <option value="">All departments</option>
+          </select>
+        </div>
+      </form>
       <section class="users-table-section min-w-0 flex-1">
         <div class="overflow-x-auto border-y border-slate-200">
           <table class="min-w-full text-sm">
@@ -26,6 +43,7 @@
             <tbody id="userRows" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
+        <p id="userCount" class="py-3 text-xs text-slate-500" aria-live="polite"></p>
       </section>
     </main>
   </div>
@@ -73,6 +91,19 @@
         </div>
       </form>
     </section>
+  </dialog>
+  <dialog id="disableDialog" class="user-dialog" aria-labelledby="disableTitle" aria-describedby="disableText">
+    <form method="dialog" class="rounded-xl bg-white p-5 shadow-2xl sm:p-6">
+      <h2 id="disableTitle" class="text-lg font-semibold">Disable this account?</h2>
+      <p id="disableText" class="mt-1 text-sm text-slate-500">
+        Are you sure you want to disable <b id="disableName" class="font-medium text-slate-900"></b>?
+        They will not be able to log in until you enable the account again.
+      </p>
+      <div class="mt-6 flex justify-end gap-2">
+        <button value="cancel" class="btn-secondary" autofocus>Cancel</button>
+        <button value="disable" class="btn-danger">Disable account</button>
+      </div>
+    </form>
   </dialog>
   <script type="module" src="/js/pages/users.js"></script>
 </body>

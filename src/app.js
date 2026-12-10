@@ -57,8 +57,9 @@ function createApp() {
       extensions: ['html'],
       maxAge: '1h',
       setHeaders: (res, filePath) => {
-        // Always re-check HTML pages so updates show up immediately after a redeploy.
-        if (filePath.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache');
+        // Always re-check pages, scripts and styles so updates show up immediately after a
+        // redeploy (a new page with an old cached script breaks). Unchanged files answer 304.
+        if (/\.(html|js|css)$/.test(filePath)) res.setHeader('Cache-Control', 'no-cache');
       },
     })
   );
