@@ -86,12 +86,20 @@ function lastNDays(n, now = new Date(), tzOffsetMinutes = 0) {
 /* Business-hours maths                                                */
 /* ------------------------------------------------------------------ */
 
-const DEFAULT_BUSINESS = { startHour: 8, endHour: 17, workdays: [1, 2, 3, 4, 5], tzOffsetMinutes: 0 };
+// `holidays` is a Set (or array) of office-local "YYYY-MM-DD" dates that do not count.
+const DEFAULT_BUSINESS = {
+  startHour: 8,
+  endHour: 17,
+  workdays: [1, 2, 3, 4, 5],
+  tzOffsetMinutes: 0,
+  holidays: [],
+};
 
 function normaliseBusiness(cfg = {}) {
   const b = { ...DEFAULT_BUSINESS, ...cfg };
   if (!(b.endHour > b.startHour)) throw new RangeError('endHour must be after startHour');
   if (!b.workdays.length) throw new RangeError('At least one workday is required');
+  if (!(b.holidays instanceof Set)) b.holidays = new Set(b.holidays);
   return b;
 }
 
@@ -103,13 +111,17 @@ function startOfLocalDay(local) {
   return d;
 }
 
+/** Is this local day a workday that is not a public holiday? */
+function isWorkingDay(local, b) {
+  return b.workdays.includes(local.getUTCDay()) && !b.holidays.has(local.toISOString().slice(0, 10));
+}
+
 /** Move a local time forward to the next moment that is inside business hours. */
 function nextWorkingMoment(local, b) {
   let cur = new Date(local.getTime());
-  for (let guard = 0; guard < 14; guard += 1) {
-    const day = cur.getUTCDay();
+  for (let guard = 0; guard < 31; guard += 1) {
     const hour = cur.getUTCHours() + cur.getUTCMinutes() / 60 + cur.getUTCSeconds() / 3600;
-    if (!b.workdays.includes(day) || hour >= b.endHour) {
+    if (!isWorkingDay(cur, b) || hour >= b.endHour) {
       cur = new Date(startOfLocalDay(cur).getTime() + DAY);
       continue;
     }
@@ -119,7 +131,7 @@ function nextWorkingMoment(local, b) {
     }
     return cur;
   }
-  throw new RangeError('Could not find a working moment within two weeks');
+  throw new RangeError('Could not find a working moment within a month');
 }
 
 /**
@@ -156,7 +168,7 @@ function businessMinutesBetween(start, end, cfg) {
   let total = 0;
   let day = startOfLocalDay(new Date(a));
   while (day.getTime() < z) {
-    if (b.workdays.includes(day.getUTCDay())) {
+    if (isWorkingDay(day, b)) {
       const open = day.getTime() + b.startHour * HOUR;
       const close = day.getTime() + b.endHour * HOUR;
       const from = Math.max(open, a);
