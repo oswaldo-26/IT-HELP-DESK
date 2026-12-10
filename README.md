@@ -1,5 +1,8 @@
 # CS-11 · IT Help Desk Ticketing System with Response-Time Tracking
 
+**Live demo:** [IT Help Desk](https://it-help-desk-c854.onrender.com)
+(public, test-only: do not enter real or sensitive information)
+
 **Problem:** Office IT problems are reported through chat messages that get buried, and nobody knows
 how long each problem took to fix.
 
@@ -12,7 +15,7 @@ time** and **resolution time** against SLA targets, with an **overdue ticket rep
 | **Users** | Office staff, IT technicians, IT head |
 | **Stack** | Node.js, Express 5, SQLite (sql.js), Tailwind CSS, Chart.js, Jest + Supertest |
 | **Topics** | Date computations, functions, callbacks, async operations, middleware, REST API |
-| **Deploy** | Hostinger Node.js Web App (see [DEPLOY-HOSTINGER.md](DEPLOY-HOSTINGER.md)) |
+| **Deploy** | Render (see [DEPLOY-HOSTINGER.md](DEPLOY-HOSTINGER.md)) |
 | **Architecture** | [System architecture diagram](SYSTEM-ARCHITECTURE.md) |
 
 ---
@@ -25,7 +28,9 @@ npm start               # http://localhost:3000
 npm test                # 84 Jest + Supertest tests
 ```
 
-On first start the database is created and filled with demo data (`SEED_DEMO=true`):
+On first start the database is created and filled with demo data (`SEED_DEMO=true`).
+
+**These demo accounts are public and for testing only.** Never use them or their passwords for real data.
 
 | Role | Email | Password |
 |---|---|---|
@@ -34,6 +39,36 @@ On first start the database is created and filled with demo data (`SEED_DEMO=tru
 | Office staff | staff1@helpdesk.local (also staff2–4) | Staff@12345 |
 
 `npm run reset-db` deletes the database and recreates the demo data.
+
+---
+
+## Deploying on Render
+
+Create a **Web Service** from this repository with these settings:
+
+| Setting | Value |
+|---|---|
+| Runtime | Node |
+| Node version | 22 (set `NODE_VERSION=22`; `package.json` requires 18 or later) |
+| Build command | `npm install && npm run build` |
+| Start command | `npm start` |
+
+Environment variables (see [.env.example](.env.example)):
+
+| Name | Value |
+|---|---|
+| `NODE_ENV` | `production` |
+| `JWT_SECRET` | a long random string; keep it private |
+| `SEED_DEMO` | `true` for a public demo, `false` for real use |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | set your own when `SEED_DEMO=false` |
+| `DB_PATH` | only with a persistent disk: a file under its mount path |
+
+Do not set `PORT`; Render provides it.
+
+**Data persistence:** Render's filesystem is ephemeral by default, so the SQLite database
+(including new tickets and users) can be lost on redeploy or restart. To keep it, attach a
+[persistent disk](https://render.com/docs/disks) (paid services only) and point `DB_PATH` to it,
+for example `/var/data/helpdesk.db` for a disk mounted at `/var/data`.
 
 ---
 
