@@ -7,6 +7,7 @@
  *  GET    /api/auth/me                 current user
  *
  *  GET    /api/meta                    categories, priorities, statuses, SLA targets
+ *  GET    /api/holidays                public holidays skipped by the business SLA clock
  *  GET    /api/tickets                 list (filters: status, priority, category, assignee, q, overdue, mine)
  *  POST   /api/tickets                 submit a ticket
  *  GET    /api/tickets/:id             ticket + status history
@@ -32,6 +33,7 @@ const { authenticate, requireRole, signToken, COOKIE_NAME } = require('../middle
 const tickets = require('../services/ticketService');
 const users = require('../services/userService');
 const reports = require('../services/reportService');
+const holidays = require('../services/holidayService');
 const sla = require('../utils/sla');
 const { badRequest } = require('../utils/errors');
 
@@ -86,6 +88,10 @@ router.get('/meta', authenticate, (req, res) => {
     slaTargets: Object.fromEntries(sla.PRIORITIES.map((p) => [p, sla.policyFor(p)])),
     businessHours: config.businessHours,
   });
+});
+
+router.get('/holidays', authenticate, (req, res) => {
+  res.json(holidays.status());
 });
 
 /* --------------------------- Tickets --------------------------- */

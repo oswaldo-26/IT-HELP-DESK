@@ -4,9 +4,10 @@
  *
  * Start-up sequence (async):
  *   1. open the SQLite database (creates it on first run)
- *   2. seed demo data or the first admin account if the database is empty
- *   3. register notification callbacks + start the overdue monitor
- *   4. listen on PORT (Hostinger provides PORT automatically)
+ *   2. load public holidays (business SLA mode only; the app still starts if the API is down)
+ *   3. seed demo data or the first admin account if the database is empty
+ *   4. register notification callbacks + start the overdue monitor
+ *   5. listen on PORT (Hostinger provides PORT automatically)
  */
 const config = require('./src/config');
 const db = require('./src/db');
@@ -14,6 +15,7 @@ const createApp = require('./src/app');
 const { seedIfEmpty } = require('./src/seed');
 const notifier = require('./src/services/notifier');
 const overdueMonitor = require('./src/services/overdueMonitor');
+const holidays = require('./src/services/holidayService');
 
 function registerNotificationLogging() {
   notifier.on('ticket:created', (t) => console.log(`[event] ${t.code} created (${t.priority})`));
@@ -28,6 +30,7 @@ async function main() {
   await db.init(config.dbPath);
   console.log(`[db] Using ${db.filePath() || 'in-memory database'}`);
 
+  const stopHolidays = await holidays.start();
   await seedIfEmpty();
   registerNotificationLogging();
   const stopMonitor = overdueMonitor.start(config.overdueScanMs);
@@ -40,6 +43,7 @@ async function main() {
   const shutdown = (signal) => {
     console.log(`[server] ${signal} received, shutting down...`);
     stopMonitor();
+    stopHolidays();
     server.close(() => {
       db.close();
       process.exit(0);
