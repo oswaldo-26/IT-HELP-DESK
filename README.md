@@ -13,6 +13,7 @@ time** and **resolution time** against SLA targets, with an **overdue ticket rep
 | **Stack** | Node.js, Express 5, SQLite (sql.js), Tailwind CSS, Chart.js, Jest + Supertest |
 | **Topics** | Date computations, functions, callbacks, async operations, middleware, REST API |
 | **Deploy** | Hostinger Node.js Web App (see [DEPLOY-HOSTINGER.md](DEPLOY-HOSTINGER.md)) |
+| **Architecture** | [System architecture diagram](SYSTEM-ARCHITECTURE.md) |
 
 ---
 
@@ -152,7 +153,7 @@ or `Authorization: Bearer <token>`.
 | GET | `/health` | public | status check |
 | GET | `/meta` | any | categories, priorities, statuses, SLA targets |
 | GET | `/tickets` | any | list (`status`, `priority`, `category`, `assignee=me\|unassigned\|id`, `q`, `overdue=true`) |
-| POST | `/tickets` | any | `{title, description, category, priority}` |
+| POST | `/tickets` | staff | `{title, description, category, priority}` |
 | GET | `/tickets/:id` | owner / IT | ticket + history + SLA |
 | PATCH | `/tickets/:id/assign` | IT | `{assigneeId}` |
 | PATCH | `/tickets/:id/status` | depends | `{status, note}` |
