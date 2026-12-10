@@ -278,25 +278,10 @@ table tbody tr:hover {
 }
 
 .login-hero {
-  position: relative;
-  isolation: isolate;
   overflow: hidden;
   background:
-    radial-gradient(ellipse at 82% 18%, rgb(59 130 196 / 22%), transparent 36%),
-    linear-gradient(145deg, #10233f 0%, #17395f 58%, #1d4e77 100%);
-}
-
-.login-hero::after {
-  position: absolute;
-  z-index: -1;
-  right: -9rem;
-  bottom: -13rem;
-  width: 31rem;
-  height: 31rem;
-  border: 1px solid rgb(255 255 255 / 9%);
-  border-radius: 50%;
-  box-shadow: 0 0 0 3rem rgb(255 255 255 / 2%), 0 0 0 6rem rgb(255 255 255 / 2%);
-  content: "";
+    linear-gradient(90deg, rgb(16 35 63 / 86%) 0%, rgb(16 35 63 / 72%) 100%),
+    url("/images/login-background.jpg") center / cover no-repeat;
 }
 
 .login-form-panel {
@@ -314,6 +299,44 @@ table tbody tr:hover {
   min-height: 2.875rem;
 }
 
+.login-password-field {
+  position: relative;
+}
+
+.login-password-field .input {
+  padding-right: 3rem;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.5rem;
+  display: inline-flex;
+  width: 2.25rem;
+  height: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  color: #64748b;
+  transform: translateY(-50%);
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.password-toggle:hover {
+  background-color: #eef3f8;
+  color: #1d4e89;
+}
+
+.password-toggle:focus-visible {
+  outline: 2px solid #3b82c4;
+  outline-offset: 2px;
+}
+
+.password-toggle svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
 #toasts > div {
   border: 1px solid rgb(255 255 255 / 12%);
   border-radius: 0.75rem;
@@ -327,6 +350,10 @@ table tbody tr:hover {
 
   .min-h-screen > header {
     gap: 0.5rem;
+  }
+
+  .login-form-panel {
+    min-height: 100vh;
   }
 }
 
