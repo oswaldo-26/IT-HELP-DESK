@@ -21,7 +21,7 @@ time** and **resolution time** against SLA targets, with an **overdue ticket rep
 ```bash
 npm install
 npm start               # http://localhost:3000
-npm test                # 62 Jest + Supertest tests
+npm test                # 84 Jest + Supertest tests
 ```
 
 On first start the database is created and filled with demo data (`SEED_DEMO=true`):
@@ -93,6 +93,25 @@ SLA targets (`src/utils/sla.js`):
 Set `SLA_MODE=business` to count only office hours (default Mon–Fri 08:00–17:00, Asia/Manila).
 A ticket filed Friday 16:00 with a 2-hour target is then due **Monday 09:00**.
 
+#### Public holidays
+
+In business mode the clock also skips public holidays, downloaded from the free
+[Nager.Date API](https://date.nager.at) (`HOLIDAY_COUNTRY`, default `PH`). A ticket filed
+Wednesday 23 December 2026 at 16:00 with a 2-hour target is due **Monday 28 December 09:00**,
+because 24 and 25 December are holidays. In calendar (24/7) mode holidays do not matter, so nothing
+is downloaded.
+
+| Situation | What happens |
+|---|---|
+| Normal | last, this and next year are loaded at start-up and refreshed daily |
+| API down | the app uses the last list, saved as `holidays.json` next to the database, and retries every 10 minutes |
+| API down and nothing saved yet | the app still runs; holidays count as working days until a retry succeeds |
+
+Due dates are stored when a ticket is filed, so a holiday list loaded later does not move the due
+dates of existing tickets (changing the priority recalculates them). Only nationwide holidays listed
+by Nager.Date are skipped; check the list at `GET /api/holidays`, because late proclamations
+(for example Eid) can be missing.
+
 A background job (`src/services/overdueMonitor.js`) checks every minute and writes an
 **SLA alert** into the ticket history the first time a target is missed.
 
@@ -112,10 +131,13 @@ src/
     auth.js                  JWT authenticate + requireRole(...roles)
     common.js                request logger, validate(), 404, error handler
   routes/index.js            REST API
+  integrations/
+    nagerDate.js             Nager.Date public-holiday API client
   services/
     ticketService.js         workflow rules, timestamps, history
     reportService.js         dashboard stats, overdue report, CSV
     overdueMonitor.js        periodic SLA breach scan (setInterval + callbacks)
+    holidayService.js        holiday list: daily refresh, saved copy, API-failure fallback
     userService.js           users, bcrypt hashing (async)
     notifier.js              EventEmitter for callbacks (email/SMS hooks go here)
   utils/
@@ -151,6 +173,7 @@ or `Authorization: Bearer <token>`.
 | GET | `/auth/me` | any | current user |
 | GET | `/health` | public | status check |
 | GET | `/meta` | any | categories, priorities, statuses, SLA targets |
+| GET | `/holidays` | any | holidays skipped by the SLA clock: `{enabled, country, source, updatedAt, holidays: [{date, name}]}`; `source` is `api`, `cache` or `none` |
 | GET | `/tickets` | any | list (`status`, `priority`, `category`, `assignee=me\|unassigned\|id`, `q`, `overdue=true`) |
 | POST | `/tickets` | any | `{title, description, category, priority}` |
 | GET | `/tickets/:id` | owner / IT | ticket + history + SLA |
@@ -188,4 +211,4 @@ npm run build:css      # or: npm run watch:css
 ## Configuration
 
 See [.env.example](.env.example) for every setting (JWT secret, database path, demo data,
-SLA mode, office hours, time-zone offset, overdue scan interval).
+SLA mode, office hours, time-zone offset, holiday country, overdue scan interval).

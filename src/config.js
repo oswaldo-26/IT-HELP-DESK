@@ -31,15 +31,17 @@ if (!jwtSecret) {
   }
 }
 
+const dbPath =
+  process.env.DB_PATH ||
+  (env === 'test' ? ':memory:' : path.join(__dirname, '..', 'data', 'helpdesk.db'));
+
 const config = {
   env,
   isTest: env === 'test',
   port: int(process.env.PORT, 3000),
   jwtSecret,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '8h',
-  dbPath:
-    process.env.DB_PATH ||
-    (env === 'test' ? ':memory:' : path.join(__dirname, '..', 'data', 'helpdesk.db')),
+  dbPath,
 
   // Seed demo users + sample tickets when the database is empty.
   seedDemo: bool(process.env.SEED_DEMO, true),
@@ -60,6 +62,10 @@ const config = {
     // Offset of the office time zone from UTC in minutes (Asia/Manila = +480).
     tzOffsetMinutes: int(process.env.TZ_OFFSET_MINUTES, 480),
   },
+  // Country whose public holidays pause the business clock (ISO code, empty = ignore holidays).
+  holidayCountry: (process.env.HOLIDAY_COUNTRY ?? 'PH').trim().toUpperCase(),
+  // Last downloaded holiday list, kept next to the database for when the API is down.
+  holidayCachePath: dbPath === ':memory:' ? null : path.join(path.dirname(dbPath), 'holidays.json'),
 
   // How often (ms) the background overdue monitor scans for SLA breaches. 0 disables it.
   overdueScanMs: int(process.env.OVERDUE_SCAN_MS, 60_000),
