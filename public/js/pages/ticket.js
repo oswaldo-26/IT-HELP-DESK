@@ -253,6 +253,6 @@ document.getElementById('commentForm').addEventListener('submit', (e) => {
     assignable = a ? a.users : [];
     render();
   } catch (err) {
-    document.querySelector('main').innerHTML = `<div class="card card-pad text-center text-slate-500">${esc(err.message)} <a href="/tickets" class="text-indigo-600 hover:underline">Back to tickets</a></div>`;
+    document.querySelector('main').innerHTML = `<div class="page-message text-center text-slate-500">${esc(err.message)} <a href="/tickets" class="text-indigo-600 hover:underline">Back to tickets</a></div>`;
   }
 })();

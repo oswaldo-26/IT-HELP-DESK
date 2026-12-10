@@ -3,11 +3,23 @@ import { api, homeFor, showError } from '../app.js';
 const form = document.getElementById('loginForm');
 const errorBox = document.getElementById('loginError');
 const button = document.getElementById('loginBtn');
+const password = document.getElementById('password');
+const passwordToggle = document.getElementById('passwordToggle');
 const next = new URLSearchParams(location.search).get('next');
 
 function goHome(user) {
   location.href = next && next.startsWith('/') && !next.startsWith('//') ? next : homeFor(user);
 }
+
+passwordToggle.addEventListener('click', () => {
+  const isVisible = password.type === 'password';
+  password.type = isVisible ? 'text' : 'password';
+  passwordToggle.setAttribute('aria-pressed', String(isVisible));
+  passwordToggle.setAttribute('aria-label', isVisible ? 'Hide password' : 'Show password');
+  passwordToggle.title = isVisible ? 'Hide password' : 'Show password';
+  passwordToggle.querySelector('[data-eye-open]').classList.toggle('hidden', isVisible);
+  passwordToggle.querySelector('[data-eye-closed]').classList.toggle('hidden', !isVisible);
+});
 
 // Already logged in? Skip the form.
 fetch('/api/auth/me', { credentials: 'same-origin' })

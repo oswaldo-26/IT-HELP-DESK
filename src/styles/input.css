@@ -192,6 +192,114 @@ main h3 {
   line-height: 1.4;
 }
 
+.min-h-screen {
+  background-color: var(--surface);
+}
+
+.section-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.dashboard-kpis {
+  border-color: var(--line);
+}
+
+.dashboard-kpi,
+.dashboard-kpi-skeleton {
+  min-width: 0;
+  padding: 1.125rem 1rem;
+}
+
+.dashboard-kpi:not(:nth-child(2n + 1)) {
+  border-left: 1px solid var(--line);
+}
+
+.dashboard-kpi-warning .stat-value {
+  color: #b45309;
+}
+
+.dashboard-kpi-skeleton {
+  min-height: 6rem;
+}
+
+.dashboard-kpi-skeleton::before,
+.dashboard-kpi-skeleton::after {
+  display: block;
+  border-radius: 0.25rem;
+  background-color: #edf1f5;
+  content: "";
+}
+
+.dashboard-kpi-skeleton::before {
+  width: 52%;
+  height: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.dashboard-kpi-skeleton::after {
+  width: 72%;
+  height: 1.5rem;
+}
+
+.dashboard-chart-row {
+  padding-bottom: 2rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.dashboard-section,
+.ticket-form-section,
+.users-table-section {
+  min-width: 0;
+}
+
+.ticket-filters {
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.ticket-table,
+.report-section .overflow-x-auto,
+.users-table-section .overflow-x-auto {
+  border-color: var(--line);
+}
+
+.report-section + .report-section {
+  padding-top: 2rem;
+  border-top: 1px solid var(--line);
+}
+
+.sla-reference-section {
+  padding-left: 2rem;
+  border-left: 1px solid var(--line);
+}
+
+.user-form-section {
+  padding-left: 2rem;
+  border-left: 1px solid var(--line);
+}
+
+.ticket-primary-section {
+  padding-bottom: 1.75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.ticket-history-section {
+  padding-top: 1.75rem;
+}
+
+.ticket-sidebar-section ~ .ticket-sidebar-section:not(.hidden) {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.page-message {
+  padding: 3rem 1rem;
+}
+
 .card {
   border-color: var(--line);
   border-radius: 0.875rem;
@@ -278,25 +386,10 @@ table tbody tr:hover {
 }
 
 .login-hero {
-  position: relative;
-  isolation: isolate;
   overflow: hidden;
   background:
-    radial-gradient(ellipse at 82% 18%, rgb(59 130 196 / 22%), transparent 36%),
-    linear-gradient(145deg, #10233f 0%, #17395f 58%, #1d4e77 100%);
-}
-
-.login-hero::after {
-  position: absolute;
-  z-index: -1;
-  right: -9rem;
-  bottom: -13rem;
-  width: 31rem;
-  height: 31rem;
-  border: 1px solid rgb(255 255 255 / 9%);
-  border-radius: 50%;
-  box-shadow: 0 0 0 3rem rgb(255 255 255 / 2%), 0 0 0 6rem rgb(255 255 255 / 2%);
-  content: "";
+    linear-gradient(90deg, rgb(16 35 63 / 86%) 0%, rgb(16 35 63 / 72%) 100%),
+    url("/images/login-background.jpg") center / cover no-repeat;
 }
 
 .login-form-panel {
@@ -314,6 +407,44 @@ table tbody tr:hover {
   min-height: 2.875rem;
 }
 
+.login-password-field {
+  position: relative;
+}
+
+.login-password-field .input {
+  padding-right: 3rem;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.5rem;
+  display: inline-flex;
+  width: 2.25rem;
+  height: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  color: #64748b;
+  transform: translateY(-50%);
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.password-toggle:hover {
+  background-color: #eef3f8;
+  color: #1d4e89;
+}
+
+.password-toggle:focus-visible {
+  outline: 2px solid #3b82c4;
+  outline-offset: 2px;
+}
+
+.password-toggle svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
 #toasts > div {
   border: 1px solid rgb(255 255 255 / 12%);
   border-radius: 0.75rem;
@@ -328,11 +459,51 @@ table tbody tr:hover {
   .min-h-screen > header {
     gap: 0.5rem;
   }
+
+  .login-form-panel {
+    min-height: 100vh;
+  }
 }
 
-@media (max-width: 1023px) {
+@media (min-width: 768px) {
+  .dashboard-kpi:not(:nth-child(2n + 1)) {
+    border-left: 0;
+  }
+
+  .dashboard-kpi:not(:nth-child(3n + 1)) {
+    border-left: 1px solid var(--line);
+  }
+}
+
+@media (max-width: 639px) {
+  .section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+}
+
+@media (max-width: 1279px) {
   #sidebar {
     z-index: 20;
+  }
+
+  .sla-reference-section,
+  .user-form-section {
+    padding-top: 1.5rem;
+    padding-left: 0;
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+}
+
+@media (min-width: 1280px) {
+  .dashboard-kpi:not(:nth-child(3n + 1)) {
+    border-left: 0;
+  }
+
+  .dashboard-kpi:not(:first-child) {
+    border-left: 1px solid var(--line);
   }
 }
 

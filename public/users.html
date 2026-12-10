@@ -15,9 +15,9 @@
       <h1 class="text-lg">Users</h1>
     </header>
 
-    <main class="grid gap-6 p-4 lg:p-8 xl:grid-cols-3">
-      <section class="card overflow-hidden xl:col-span-2">
-        <div class="overflow-x-auto">
+    <main class="grid gap-8 p-4 lg:p-8 xl:grid-cols-3">
+      <section class="users-table-section min-w-0 xl:col-span-2">
+        <div class="overflow-x-auto border-y border-slate-200">
           <table class="min-w-full text-sm">
             <thead class="table-head"><tr>
               <th class="px-5 py-3">Name</th><th class="px-3 py-3">Role</th><th class="px-3 py-3">Department</th>
@@ -28,9 +28,9 @@
         </div>
       </section>
 
-      <section class="card card-pad h-fit">
-        <h2 id="formTitle" class="font-semibold">Add a user</h2>
-        <form id="userForm" class="mt-4 space-y-4" novalidate>
+      <section class="user-form-section h-fit">
+        <h2 id="formTitle" class="section-heading font-semibold">Add a user</h2>
+        <form id="userForm" class="space-y-4" novalidate>
           <input type="hidden" id="userId">
           <div><label class="label" for="name">Full name</label><input class="input" id="name" required></div>
           <div><label class="label" for="email">Email</label><input class="input" id="email" type="email" required></div>
