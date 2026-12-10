@@ -247,3 +247,4 @@ npm run build:css      # or: npm run watch:css
 
 See [.env.example](.env.example) for every setting (JWT secret, database path, demo data,
 SLA mode, office hours, time-zone offset, holiday country, overdue scan interval).
+
