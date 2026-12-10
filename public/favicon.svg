@@ -1,1 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#1d4e89"/><text x="16" y="21" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">HD</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">IT Help Desk</title>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2563a6"/>
+      <stop offset="1" stop-color="#10233f"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="17" fill="url(#background)"/>
+  <path d="M14 33v-3a18 18 0 0 1 36 0v3" fill="none" stroke="#f8fafc" stroke-linecap="round" stroke-width="4.5"/>
+  <rect x="10" y="29" width="11" height="19" rx="5.5" fill="#93c5fd"/>
+  <rect x="43" y="29" width="11" height="19" rx="5.5" fill="#93c5fd"/>
+  <path d="M49 44v2a8 8 0 0 1-8 8h-4" fill="none" stroke="#f8fafc" stroke-linecap="round" stroke-width="4"/>
+  <circle cx="34" cy="54" r="3.5" fill="#60a5fa"/>
+</svg>

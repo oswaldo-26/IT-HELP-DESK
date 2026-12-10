@@ -192,6 +192,114 @@ main h3 {
   line-height: 1.4;
 }
 
+.min-h-screen {
+  background-color: var(--surface);
+}
+
+.section-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.dashboard-kpis {
+  border-color: var(--line);
+}
+
+.dashboard-kpi,
+.dashboard-kpi-skeleton {
+  min-width: 0;
+  padding: 1.125rem 1rem;
+}
+
+.dashboard-kpi:not(:nth-child(2n + 1)) {
+  border-left: 1px solid var(--line);
+}
+
+.dashboard-kpi-warning .stat-value {
+  color: #b45309;
+}
+
+.dashboard-kpi-skeleton {
+  min-height: 6rem;
+}
+
+.dashboard-kpi-skeleton::before,
+.dashboard-kpi-skeleton::after {
+  display: block;
+  border-radius: 0.25rem;
+  background-color: #edf1f5;
+  content: "";
+}
+
+.dashboard-kpi-skeleton::before {
+  width: 52%;
+  height: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.dashboard-kpi-skeleton::after {
+  width: 72%;
+  height: 1.5rem;
+}
+
+.dashboard-chart-row {
+  padding-bottom: 2rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.dashboard-section,
+.ticket-form-section,
+.users-table-section {
+  min-width: 0;
+}
+
+.ticket-filters {
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.ticket-table,
+.report-section .overflow-x-auto,
+.users-table-section .overflow-x-auto {
+  border-color: var(--line);
+}
+
+.report-section + .report-section {
+  padding-top: 2rem;
+  border-top: 1px solid var(--line);
+}
+
+.sla-reference-section {
+  padding-left: 2rem;
+  border-left: 1px solid var(--line);
+}
+
+.user-form-section {
+  padding-left: 2rem;
+  border-left: 1px solid var(--line);
+}
+
+.ticket-primary-section {
+  padding-bottom: 1.75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.ticket-history-section {
+  padding-top: 1.75rem;
+}
+
+.ticket-sidebar-section ~ .ticket-sidebar-section:not(.hidden) {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.page-message {
+  padding: 3rem 1rem;
+}
+
 .card {
   border-color: var(--line);
   border-radius: 0.875rem;
@@ -357,9 +465,45 @@ table tbody tr:hover {
   }
 }
 
-@media (max-width: 1023px) {
+@media (min-width: 768px) {
+  .dashboard-kpi:not(:nth-child(2n + 1)) {
+    border-left: 0;
+  }
+
+  .dashboard-kpi:not(:nth-child(3n + 1)) {
+    border-left: 1px solid var(--line);
+  }
+}
+
+@media (max-width: 639px) {
+  .section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+}
+
+@media (max-width: 1279px) {
   #sidebar {
     z-index: 20;
+  }
+
+  .sla-reference-section,
+  .user-form-section {
+    padding-top: 1.5rem;
+    padding-left: 0;
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+}
+
+@media (min-width: 1280px) {
+  .dashboard-kpi:not(:nth-child(3n + 1)) {
+    border-left: 0;
+  }
+
+  .dashboard-kpi:not(:first-child) {
+    border-left: 1px solid var(--line);
   }
 }
 

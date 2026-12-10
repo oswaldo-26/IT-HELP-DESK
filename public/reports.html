@@ -16,9 +16,9 @@
       <a href="/api/reports/overdue?format=csv" class="btn-secondary btn-sm ml-auto">⬇ Export overdue CSV</a>
     </header>
 
-    <main class="space-y-6 p-4 lg:p-8">
-      <section class="card overflow-hidden">
-        <div class="flex flex-wrap items-end justify-between gap-3 p-5 pb-3">
+    <main class="space-y-8 p-4 lg:p-8">
+      <section class="report-section">
+        <div class="section-heading flex-wrap">
           <div>
             <h2 class="font-semibold">Overdue ticket report</h2>
             <p id="generated" class="text-xs text-slate-500"></p>
@@ -29,7 +29,7 @@
             <button class="btn-secondary btn-sm" data-filter="resolution">Resolution late</button>
           </div>
         </div>
-        <div class="overflow-x-auto">
+        <div class="overflow-x-auto border-y border-slate-200">
           <table class="min-w-full text-sm">
             <thead class="table-head"><tr>
               <th class="px-5 py-3">Ticket</th><th class="px-3 py-3">Priority</th><th class="px-3 py-3">Status</th>
@@ -41,12 +41,12 @@
         </div>
       </section>
 
-      <section class="card overflow-hidden">
-        <div class="p-5 pb-3">
+      <section class="report-section">
+        <div class="section-heading">
           <h2 class="font-semibold">Response &amp; resolution by priority</h2>
           <p class="text-xs text-slate-500">Averages over all tickets compared with the SLA targets</p>
         </div>
-        <div class="overflow-x-auto">
+        <div class="overflow-x-auto border-y border-slate-200">
           <table class="min-w-full text-sm">
             <thead class="table-head"><tr>
               <th class="px-5 py-3">Priority</th><th class="px-3 py-3 text-right">Tickets</th><th class="px-3 py-3 text-right">Active</th>

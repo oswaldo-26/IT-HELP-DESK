@@ -16,8 +16,8 @@
       <a href="/new-ticket" class="btn-primary btn-sm ml-auto">+ New ticket</a>
     </header>
 
-    <main class="space-y-4 p-4 lg:p-8">
-      <form id="filters" class="card card-pad grid gap-3 md:grid-cols-3 xl:grid-cols-6">
+    <main class="space-y-6 p-4 lg:p-8">
+      <form id="filters" class="ticket-filters grid gap-4 md:grid-cols-3 xl:grid-cols-6">
         <div class="md:col-span-3 xl:col-span-2">
           <label class="label" for="q">Search</label>
           <input class="input" id="q" name="q" type="search" placeholder="Title, description or HD-00012">
@@ -61,7 +61,7 @@
         </div>
       </form>
 
-      <div class="card overflow-hidden">
+      <div class="ticket-table border-y border-slate-200">
         <div class="overflow-x-auto">
           <table class="min-w-full text-sm">
             <thead class="table-head">
@@ -80,7 +80,7 @@
             </tbody>
           </table>
         </div>
-        <p id="count" class="border-t border-slate-100 px-5 py-3 text-xs text-slate-500"></p>
+        <p id="count" class="border-t border-slate-200 py-3 text-xs text-slate-500"></p>
       </div>
     </main>
   </div>
