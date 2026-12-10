@@ -10,11 +10,40 @@ const ROLE_CLASS = {
 const form = document.getElementById('userForm');
 const dialog = document.getElementById('userDialog');
 const errorBox = document.getElementById('formError');
+const filterRole = document.getElementById('filterRole');
+const filterDepartment = document.getElementById('filterDepartment');
+const NO_DEPARTMENT = '(none)';
 let me;
 let users = [];
 
+/** Departments are typed by hand, so "IT", "it" and "IT " count as the same one. */
+const departmentKey = (u) => (u.department || '').trim().toLowerCase() || NO_DEPARTMENT;
+
+/** List the departments that exist right now, keeping the current choice if it is still there. */
+function fillDepartments() {
+  const names = new Map();
+  users.forEach((u) => {
+    const key = departmentKey(u);
+    if (!names.has(key)) names.set(key, key === NO_DEPARTMENT ? 'No department' : u.department.trim());
+  });
+  const current = filterDepartment.value;
+  filterDepartment.innerHTML =
+    '<option value="">All departments</option>' +
+    [...names]
+      .sort((a, b) => a[1].localeCompare(b[1]))
+      .map(([key, name]) => `<option value="${esc(key)}">${esc(name)}</option>`)
+      .join('');
+  filterDepartment.value = names.has(current) ? current : '';
+}
+
 function render() {
-  document.getElementById('userRows').innerHTML = users
+  const shown = users.filter(
+    (u) =>
+      (!filterRole.value || u.role === filterRole.value) &&
+      (!filterDepartment.value || departmentKey(u) === filterDepartment.value)
+  );
+  document.getElementById('userCount').textContent = `Showing ${shown.length} of ${users.length} users`;
+  document.getElementById('userRows').innerHTML = shown
     .map(
       (u) => `<tr class="${u.active ? '' : 'opacity-60'}">
       <td class="px-5 py-3"><p class="font-medium">${esc(u.name)}</p><p class="text-xs text-slate-500">${esc(u.email)}</p></td>
@@ -27,11 +56,12 @@ function render() {
       </td>
     </tr>`
     )
-    .join('');
+    .join('') || '<tr><td colspan="5" class="px-5 py-10 text-center text-slate-500">No users match these filters.</td></tr>';
 }
 
 async function load() {
   ({ users } = await api('/users'));
+  fillDepartments();
   render();
 }
 
@@ -60,12 +90,24 @@ function startEdit(user) {
   form.name.focus();
 }
 
+/** Ask before disabling an account. Resolves to true only if "Disable account" is clicked. */
+function confirmDisable(user) {
+  const box = document.getElementById('disableDialog');
+  document.getElementById('disableName').textContent = `${user.name} (${user.email})`;
+  box.returnValue = ''; // pressing Esc keeps the last value, so clear it first
+  box.showModal();
+  return new Promise((resolve) => {
+    box.addEventListener('close', () => resolve(box.returnValue === 'disable'), { once: true });
+  });
+}
+
 document.getElementById('userRows').addEventListener('click', async (e) => {
   const edit = e.target.closest('[data-edit]');
   const toggle = e.target.closest('[data-toggle]');
   if (edit) startEdit(users.find((u) => u.id === Number(edit.dataset.edit)));
   if (toggle) {
     const user = users.find((u) => u.id === Number(toggle.dataset.toggle));
+    if (user.active && !(await confirmDisable(user))) return;
     try {
       await api(`/users/${user.id}`, { method: 'PATCH', body: { active: !user.active } });
       toast(`${user.name} ${user.active ? 'disabled' : 'enabled'}`);
@@ -75,6 +117,8 @@ document.getElementById('userRows').addEventListener('click', async (e) => {
     }
   }
 });
+
+document.getElementById('userFilters').addEventListener('change', render);
 
 document.getElementById('openUserDialog').addEventListener('click', () => {
   resetForm();

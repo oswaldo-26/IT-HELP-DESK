@@ -43,6 +43,18 @@ describe('auth & middleware', () => {
     expect(res.body.status).toBe('ok');
   });
 
+  test('browsers re-check pages, scripts and styles so updates show up at once', async () => {
+    for (const url of ['/users', '/js/pages/users.js', '/css/styles.css']) {
+      // eslint-disable-next-line no-await-in-loop
+      const res = await request(app).get(url);
+      expect(res.status).toBe(200);
+      expect(res.headers['cache-control']).toBe('no-cache');
+      // eslint-disable-next-line no-await-in-loop
+      const again = await request(app).get(url).set('If-None-Match', res.headers.etag);
+      expect(again.status).toBe(304);
+    }
+  });
+
   test('wrong password → 401', async () => {
     const res = await request(app)
       .post('/api/auth/login')
