@@ -17,7 +17,7 @@ const hours = (m) => (m === null ? null : Math.round((m / 60) * 10) / 10);
 const pct = (v) => (v === null ? '—' : `${v}%`);
 
 function kpi(label, value, sub, tone = '') {
-  return `<div class="card card-pad ${tone}">
+  return `<div class="dashboard-kpi ${tone}">
     <p class="stat-label">${label}</p>
     <p class="stat-value">${value}</p>
     <p class="mt-1 text-xs text-slate-500">${sub}</p>
@@ -28,8 +28,8 @@ function renderKpis(s) {
   const t = s.totals;
   document.getElementById('kpis').innerHTML = [
     kpi('Active tickets', t.active, `${t.all} total`),
-    kpi('Unassigned', t.unassigned, 'waiting for a technician', t.unassigned ? 'ring-2 ring-amber-200' : ''),
-    kpi('Overdue now', `<span class="${t.overdueNow ? 'text-rose-600' : ''}">${t.overdueNow}</span>`, 'past SLA due date', t.overdueNow ? 'ring-2 ring-rose-200' : ''),
+    kpi('Unassigned', t.unassigned, 'waiting for a technician', t.unassigned ? 'dashboard-kpi-warning' : ''),
+    kpi('Overdue now', `<span class="${t.overdueNow ? 'text-rose-600' : ''}">${t.overdueNow}</span>`, 'past SLA due date'),
     kpi('Avg first response', fmtDuration(t.avgResponseMinutes), `${pct(t.responseRate)} on time`),
     kpi('Avg resolution', fmtDuration(t.avgResolutionMinutes), `${pct(t.resolutionRate)} on time`),
     kpi('Resolved today', t.resolvedToday, 'tickets closed out today'),

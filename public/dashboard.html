@@ -16,45 +16,53 @@
       <span id="slaMode" class="badge bg-slate-100 text-slate-600"></span>
     </header>
 
-    <main class="space-y-6 p-4 lg:p-8">
-      <section id="kpis" class="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
-        <div class="card card-pad h-24 animate-pulse"></div><div class="card card-pad h-24 animate-pulse"></div>
-        <div class="card card-pad h-24 animate-pulse"></div><div class="card card-pad h-24 animate-pulse"></div>
-        <div class="card card-pad h-24 animate-pulse"></div><div class="card card-pad h-24 animate-pulse"></div>
+    <main class="space-y-8 p-4 lg:p-8">
+      <section id="kpis" class="grid grid-cols-2 gap-0 border-y border-slate-200 md:grid-cols-3 xl:grid-cols-6">
+        <div class="dashboard-kpi-skeleton"></div><div class="dashboard-kpi-skeleton"></div>
+        <div class="dashboard-kpi-skeleton"></div><div class="dashboard-kpi-skeleton"></div>
+        <div class="dashboard-kpi-skeleton"></div><div class="dashboard-kpi-skeleton"></div>
       </section>
 
-      <section class="grid gap-6 xl:grid-cols-3">
-        <div class="card card-pad xl:col-span-2">
-          <h2 class="font-semibold">Tickets created vs resolved</h2>
-          <p class="text-xs text-slate-500">Last 14 days</p>
-          <div class="relative mt-4 h-64"><canvas id="dailyChart"></canvas></div>
+      <section class="dashboard-chart-row grid gap-8 xl:grid-cols-3">
+        <div class="dashboard-section xl:col-span-2">
+          <div class="section-heading">
+            <h2 class="font-semibold">Tickets created vs resolved</h2>
+            <p class="text-xs text-slate-500">Last 14 days</p>
+          </div>
+          <div class="relative h-64"><canvas id="dailyChart"></canvas></div>
         </div>
-        <div class="card card-pad">
-          <h2 class="font-semibold">Tickets by status</h2>
-          <p class="text-xs text-slate-500">All tickets</p>
-          <div class="relative mt-4 h-64"><canvas id="statusChart"></canvas></div>
+        <div class="dashboard-section">
+          <div class="section-heading">
+            <h2 class="font-semibold">Tickets by status</h2>
+            <p class="text-xs text-slate-500">All tickets</p>
+          </div>
+          <div class="relative h-64"><canvas id="statusChart"></canvas></div>
         </div>
       </section>
 
-      <section class="grid gap-6 xl:grid-cols-2">
-        <div class="card card-pad">
-          <h2 class="font-semibold">Average first response vs target</h2>
-          <p class="text-xs text-slate-500">Hours, by priority</p>
-          <div class="relative mt-4 h-64"><canvas id="responseChart"></canvas></div>
+      <section class="dashboard-chart-row grid gap-8 xl:grid-cols-2">
+        <div class="dashboard-section">
+          <div class="section-heading">
+            <h2 class="font-semibold">Average first response vs target</h2>
+            <p class="text-xs text-slate-500">Hours, by priority</p>
+          </div>
+          <div class="relative h-64"><canvas id="responseChart"></canvas></div>
         </div>
-        <div class="card card-pad">
-          <h2 class="font-semibold">Average resolution vs target</h2>
-          <p class="text-xs text-slate-500">Hours, by priority</p>
-          <div class="relative mt-4 h-64"><canvas id="resolutionChart"></canvas></div>
+        <div class="dashboard-section">
+          <div class="section-heading">
+            <h2 class="font-semibold">Average resolution vs target</h2>
+            <p class="text-xs text-slate-500">Hours, by priority</p>
+          </div>
+          <div class="relative h-64"><canvas id="resolutionChart"></canvas></div>
         </div>
       </section>
 
       <section class="grid gap-6 xl:grid-cols-5">
-        <div class="card overflow-hidden xl:col-span-3">
-          <div class="flex items-center justify-between p-5 pb-3">
+        <div class="dashboard-section min-w-0 xl:col-span-3">
+          <div class="section-heading">
             <h2 class="font-semibold">Technician performance</h2>
           </div>
-          <div class="overflow-x-auto">
+          <div class="overflow-x-auto border-y border-slate-200">
             <table class="min-w-full text-sm">
               <thead class="table-head"><tr>
                 <th class="px-5 py-2">Technician</th><th class="px-3 py-2 text-right">Active</th><th class="px-3 py-2 text-right">Resolved</th>
@@ -64,12 +72,12 @@
             </table>
           </div>
         </div>
-        <div class="card overflow-hidden xl:col-span-2">
-          <div class="flex items-center justify-between p-5 pb-3">
+        <div class="dashboard-section min-w-0 xl:col-span-2">
+          <div class="section-heading">
             <h2 class="font-semibold">Overdue right now</h2>
             <a href="/reports" class="text-sm font-medium text-indigo-600 hover:underline">Full report →</a>
           </div>
-          <ul id="overdueList" class="divide-y divide-slate-100"></ul>
+          <ul id="overdueList" class="divide-y divide-slate-200 border-y border-slate-200"></ul>
         </div>
       </section>
     </main>
