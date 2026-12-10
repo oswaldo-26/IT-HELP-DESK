@@ -75,6 +75,7 @@ form.q.addEventListener('input', () => {
     document.getElementById('assigneeWrap').classList.remove('hidden');
     document.getElementById('overdueWrap').classList.replace('hidden', 'flex');
     document.querySelectorAll('.it-only').forEach((el) => el.classList.remove('hidden'));
+    document.querySelector('header a[href="/new-ticket"]').remove();
   } else {
     document.getElementById('pageTitle').textContent = 'My Tickets';
     form.status.value = '';
