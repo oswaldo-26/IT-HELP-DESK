@@ -19,7 +19,7 @@ function renderOverdue() {
           <td class="px-3 py-3">${t.assignee_name ? esc(t.assignee_name) : '<span class="font-medium text-amber-700">Unassigned</span>'}</td>
           <td class="px-3 py-3">${t.breaches.map((b) => `<span class="badge bg-rose-50 text-rose-700 ring-1 ring-rose-200">${b}</span>`).join(' ')}</td>
           <td class="whitespace-nowrap px-3 py-3 text-slate-600">${fmtDate(due)}</td>
-          <td class="px-3 py-3 text-right text-slate-600">${t.ageText}</td>
+          <td class="whitespace-nowrap px-2 py-3 text-right text-slate-600">${t.ageText}</td>
           <td class="px-5 py-3 text-right font-semibold text-rose-600">${t.overdueText}</td>
         </tr>`;
       })

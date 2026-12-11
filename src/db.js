@@ -61,6 +61,15 @@ CREATE TABLE IF NOT EXISTS ticket_history (
   created_at  TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_history_ticket ON ticket_history(ticket_id);
+
+CREATE TABLE IF NOT EXISTS audit_log (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  actor_id    INTEGER REFERENCES users(id),
+  action      TEXT NOT NULL,
+  target_id   INTEGER REFERENCES users(id),
+  detail      TEXT,
+  created_at  TEXT NOT NULL
+);
 `;
 
 function clean(params) {
