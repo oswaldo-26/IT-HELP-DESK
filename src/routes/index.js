@@ -23,17 +23,20 @@
  *
  *  GET    /api/reports/summary         dashboard statistics    (IT)
  *  GET    /api/reports/overdue         overdue tickets (?format=csv) (IT)
+ *
+ *  GET    /api/audit                   audit log (filters: type, user, from, to, page) (head)
  */
 const express = require('express');
 const rateLimit = require('express-rate-limit');
 const config = require('../config');
 const v = require('../validators');
 const { validate } = require('../middleware/common');
-const { authenticate, requireRole, signToken, COOKIE_NAME } = require('../middleware/auth');
+const { authenticate, currentUserId, requireRole, signToken, COOKIE_NAME } = require('../middleware/auth');
 const tickets = require('../services/ticketService');
 const users = require('../services/userService');
 const reports = require('../services/reportService');
 const holidays = require('../services/holidayService');
+const audit = require('../services/auditService');
 const sla = require('../utils/sla');
 const { badRequest } = require('../utils/errors');
 
@@ -68,6 +71,8 @@ router.post('/auth/login', loginLimiter, validate(v.login), async (req, res) => 
 });
 
 router.post('/auth/logout', (req, res) => {
+  const actorId = currentUserId(req);
+  if (actorId) audit.tryRecord('logout', { actorId });
   res.clearCookie(COOKIE_NAME);
   res.json({ ok: true });
 });
@@ -150,7 +155,7 @@ router.get('/users', authenticate, requireRole('head'), (req, res) => {
 });
 
 router.post('/users', authenticate, requireRole('head'), validate(v.newUser), async (req, res) => {
-  res.status(201).json({ user: await users.createUser(req.body) });
+  res.status(201).json({ user: await users.createUser(req.body, req.user) });
 });
 
 router.patch(
@@ -172,12 +177,22 @@ router.get('/reports/summary', authenticate, requireRole('technician', 'head'), 
 router.get('/reports/overdue', authenticate, requireRole('technician', 'head'), (req, res) => {
   const rows = reports.overdue();
   if (req.query.format === 'csv') {
+    audit.tryRecord('report_exported', {
+      actorId: req.user.id,
+      detail: `Overdue tickets CSV (${rows.length} ticket${rows.length === 1 ? '' : 's'})`,
+    });
     const stamp = new Date().toISOString().slice(0, 10);
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader('Content-Disposition', `attachment; filename="overdue-tickets-${stamp}.csv"`);
     return res.send(`﻿${reports.overdueCsv(rows)}`);
   }
   return res.json({ generatedAt: new Date().toISOString(), count: rows.length, tickets: rows });
+});
+
+/* -------------------------- Audit log -------------------------- */
+
+router.get('/audit', authenticate, requireRole('head'), (req, res) => {
+  res.json(audit.list(req.query));
 });
 
 module.exports = router;

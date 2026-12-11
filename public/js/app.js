@@ -52,6 +52,7 @@ const ICONS = {
   new: 'M12 5v14M5 12h14',
   reports: 'M9 17v-6M13 17V7M17 17v-3M5 21h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2z',
   users: 'M17 20h5v-2a4 4 0 00-5-3.87M9 20H2v-2a4 4 0 015-3.87m6-4a4 4 0 11-8 0 4 4 0 018 0zm6 2a3 3 0 11-6 0 3 3 0 016 0z',
+  audit: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4',
   logout: 'M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1',
 };
 
@@ -67,6 +68,7 @@ function renderShell(user, active) {
     user.role === 'staff' && { href: '/new-ticket', key: 'new', label: 'Report a Problem', icon: 'new' },
     isIT(user) && { href: '/reports', key: 'reports', label: 'Overdue & Reports', icon: 'reports' },
     user.role === 'head' && { href: '/users', key: 'users', label: 'Users', icon: 'users' },
+    user.role === 'head' && { href: '/audit', key: 'audit', label: 'Audit Log', icon: 'audit' },
   ].filter(Boolean);
 
   const sidebar = document.getElementById('sidebar');

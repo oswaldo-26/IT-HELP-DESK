@@ -332,6 +332,96 @@ describe('overdue report', () => {
   });
 });
 
+describe('audit log (IT head)', () => {
+  const audit = async (query = '') => (await request(app).get(`/api/audit${query}`).set(as('head'))).body;
+
+  test('only the IT head can read it', async () => {
+    expect((await request(app).get('/api/audit')).status).toBe(401);
+    expect((await request(app).get('/api/audit').set(as('staff'))).status).toBe(403);
+    expect((await request(app).get('/api/audit').set(as('tech'))).status).toBe(403);
+    expect((await request(app).get('/api/audit').set(as('head'))).status).toBe(200);
+  });
+
+  test('records logins, logouts and failed logins', async () => {
+    const agent = request.agent(app);
+    await agent.post('/api/auth/login').send({ email: 'tech2@test.local', password: 'Password1!' });
+    await agent.post('/api/auth/logout');
+    await request(app).post('/api/auth/login').send({ email: 'tech2@test.local', password: 'wrong' });
+
+    const { entries } = await audit(`?type=logins&user=${ids.tech2}`);
+    expect(entries.slice(0, 3).map((e) => e.action)).toEqual(['login_failed', 'logout', 'login']);
+    expect(entries[0]).toMatchObject({ actor_id: null, target_id: ids.tech2, detail: 'Wrong password' });
+    expect(entries[1].actor_name).toBe('Tina Tech');
+  });
+
+  test('never stores an unknown email or a password typed at login', async () => {
+    await request(app).post('/api/auth/login').send({ email: 'MySecretTypo', password: 'AnotherSecret' });
+    const { entries } = await audit('?type=logins');
+    expect(entries[0]).toMatchObject({ action: 'login_failed', target_id: null, detail: 'Unknown email' });
+    expect(JSON.stringify(db.all('SELECT * FROM audit_log'))).not.toMatch(/MySecretTypo|AnotherSecret/);
+  });
+
+  test('logging out without a session is not recorded', async () => {
+    const before = (await audit()).total;
+    expect((await request(app).post('/api/auth/logout')).status).toBe(200);
+    expect((await audit()).total).toBe(before);
+  });
+
+  test('records who added or changed an account, without the password', async () => {
+    const created = await request(app).post('/api/users').set(as('head'))
+      .send({ name: 'Audit Person', email: 'audit@test.local', password: 'Welcome123', role: 'staff' });
+    const { id } = created.body.user;
+    const update = (body) => request(app).patch(`/api/users/${id}`).set(as('head')).send(body);
+    await update({ role: 'technician', department: 'IT', password: 'Changed123' });
+    await update({ name: 'Audit Person', role: 'technician', department: 'IT' }); // nothing changed
+    await update({ active: false });
+
+    const { entries } = await audit(`?type=accounts&user=${id}`);
+    expect(entries.map((e) => [e.action, e.detail])).toEqual([
+      ['user_updated', 'Account disabled'],
+      ['user_updated', 'Role: Office staff → IT technician; Department: none → IT; Password changed'],
+      ['user_created', 'Role: Office staff'],
+    ]);
+    expect(entries.every((e) => e.actor_name === 'Hannah Head')).toBe(true);
+    expect(JSON.stringify(entries)).not.toMatch(/Welcome123|Changed123/);
+  });
+
+  test('includes ticket activity and CSV exports', async () => {
+    const { entries, total } = await audit('?type=tickets');
+    expect(total).toBe(db.get('SELECT COUNT(*) AS n FROM ticket_history').n);
+    expect(entries[0].ticket_code).toMatch(/^HD-\d{5}$/);
+    expect(entries[0].ticket_title).toBeTruthy();
+
+    await request(app).get('/api/reports/overdue?format=csv').set(as('tech'));
+    const exported = (await audit('?type=reports')).entries[0];
+    expect(exported).toMatchObject({ action: 'report_exported', actor_name: 'Tom Tech' });
+  });
+
+  test('filters by date and pages newest first', async () => {
+    for (let i = 0; i < 55; i += 1) {
+      db.run("INSERT INTO audit_log (actor_id, action, created_at) VALUES (?, 'login', ?)", [
+        ids.head,
+        new Date(Date.UTC(2020, 0, 1, 0, i)).toISOString(),
+      ]);
+    }
+    const range = '?from=2020-01-01T00:00:00.000Z&to=2020-01-01T00:54:00.000Z';
+    const first = await audit(range);
+    expect(first).toMatchObject({ total: 54, page: 1, pages: 2 }); // "to" is exclusive
+    expect(first.entries).toHaveLength(50);
+    expect(first.entries[0].created_at).toBe('2020-01-01T00:53:00.000Z');
+    const last = await audit(`${range}&page=99`);
+    expect(last.page).toBe(2);
+    expect(last.entries).toHaveLength(4);
+  });
+
+  test('rejects bad filters', async () => {
+    for (const query of ['type=nope', 'user=abc', 'from=notadate']) {
+      // eslint-disable-next-line no-await-in-loop
+      expect((await request(app).get(`/api/audit?${query}`).set(as('head'))).status).toBe(400);
+    }
+  });
+});
+
 describe('user management (IT head)', () => {
   test('creates a user and rejects duplicates', async () => {
     const body = { name: 'New Person', email: 'new@test.local', password: 'Welcome123', role: 'staff' };

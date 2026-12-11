@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Audit Log · IT Help Desk</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-slate-900 transition-transform lg:translate-x-0"></aside>
+  <div class="min-h-screen lg:pl-64">
+    <header class="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-slate-200 bg-white/90 px-4 backdrop-blur lg:px-8">
+      <button id="menuToggle" class="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden" aria-label="Menu">☰</button>
+      <h1 class="text-lg">Audit Log</h1>
+    </header>
+
+    <main class="space-y-6 p-4 lg:p-8">
+      <form id="filters" class="ticket-filters grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <div>
+          <label class="label" for="type">Activity</label>
+          <select class="input" id="type" name="type">
+            <option value="">All activity</option>
+            <option value="tickets">Tickets</option>
+            <option value="logins">Logins</option>
+            <option value="accounts">User accounts</option>
+            <option value="reports">Report exports</option>
+          </select>
+        </div>
+        <div>
+          <label class="label" for="user">Person</label>
+          <select class="input" id="user" name="user">
+            <option value="">Everyone</option>
+          </select>
+        </div>
+        <div>
+          <label class="label" for="from">From</label>
+          <input class="input" id="from" name="from" type="date">
+        </div>
+        <div>
+          <label class="label" for="to">To</label>
+          <input class="input" id="to" name="to" type="date">
+        </div>
+      </form>
+
+      <div class="ticket-table border-y border-slate-200">
+        <div class="overflow-x-auto">
+          <table class="min-w-full text-sm">
+            <thead class="table-head"><tr>
+              <th class="px-5 py-3">Date &amp; time</th><th class="px-3 py-3">Done by</th>
+              <th class="px-3 py-3">Action</th><th class="px-5 py-3">Details</th>
+            </tr></thead>
+            <tbody id="rows" class="divide-y divide-slate-100">
+              <tr><td colspan="4" class="px-5 py-10 text-center text-slate-400">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="flex items-center justify-between gap-3 border-t border-slate-200 py-3">
+          <p id="count" class="text-xs text-slate-500" aria-live="polite"></p>
+          <div class="flex gap-2">
+            <button type="button" id="prevPage" class="btn-secondary btn-sm" disabled>Newer</button>
+            <button type="button" id="nextPage" class="btn-secondary btn-sm" disabled>Older</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script type="module" src="/js/pages/audit.js"></script>
+</body>
+</html>

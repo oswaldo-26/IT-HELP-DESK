@@ -36,6 +36,16 @@ function authenticate(req, res, next) {
   });
 }
 
+/** Who sent this request, or null. For public routes such as logout, which never reject. */
+function currentUserId(req) {
+  try {
+    const { sub } = jwt.verify(readToken(req) || '', config.jwtSecret);
+    return db.get('SELECT id FROM users WHERE id = ?', [sub]) ? sub : null;
+  } catch (_) {
+    return null;
+  }
+}
+
 /** Factory that returns middleware allowing only the listed roles. */
 function requireRole(...roles) {
   return (req, res, next) => {
@@ -45,4 +55,4 @@ function requireRole(...roles) {
   };
 }
 
-module.exports = { COOKIE_NAME, signToken, authenticate, requireRole };
+module.exports = { COOKIE_NAME, signToken, authenticate, currentUserId, requireRole };

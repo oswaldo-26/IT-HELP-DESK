@@ -296,6 +296,21 @@ main h3 {
   border-bottom: 1px solid var(--line);
 }
 
+/* Filter dropdowns: the arrow is hidden until the dropdown is clicked (or reached with Tab). */
+.ticket-filters select.input {
+  padding-right: 2.25rem;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+.ticket-filters select.input:focus {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%2333465f' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.8' d='m6 8 4 4 4-4'/%3E%3C/svg%3E");
+  background-position: right 0.625rem center;
+  background-repeat: no-repeat;
+  background-size: 1.25rem;
+}
+
 .ticket-table,
 .report-section .overflow-x-auto,
 .users-table-section .overflow-x-auto {

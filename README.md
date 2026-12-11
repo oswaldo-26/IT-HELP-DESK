@@ -24,7 +24,7 @@ time** and **resolution time** against SLA targets, with an **overdue ticket rep
 ```bash
 npm install
 npm start               # http://localhost:3000
-npm test                # 85 Jest + Supertest tests
+npm test                # 93 Jest + Supertest tests
 ```
 
 On first start the database is created and filled with demo data (`SEED_DEMO=true`).
@@ -91,6 +91,9 @@ for example `/var/data/helpdesk.db` for a disk mounted at `/var/data`.
   target per priority, technician performance
 - Overdue ticket report with CSV export
 - User management (add, edit role/department, reset password, disable, filter by role and department)
+- Audit log: ticket activity, logins (including failed ones), account changes and CSV exports, with
+  filters by activity, person and date. Read-only; passwords, IP addresses and unknown emails typed
+  at login are never stored
 
 ### Ticket workflow
 
@@ -173,6 +176,7 @@ src/
     reportService.js         dashboard stats, overdue report, CSV
     overdueMonitor.js        periodic SLA breach scan (setInterval + callbacks)
     holidayService.js        holiday list: daily refresh, saved copy, API-failure fallback
+    auditService.js          audit log: logins, account changes, exports + ticket history
     userService.js           users, bcrypt hashing (async)
     notifier.js              EventEmitter for callbacks (email/SMS hooks go here)
   utils/
@@ -221,6 +225,7 @@ or `Authorization: Bearer <token>`.
 | PATCH | `/users/:id` | head | update, reset password, disable |
 | GET | `/reports/summary` | IT | dashboard statistics |
 | GET | `/reports/overdue` | IT | overdue tickets (`?format=csv` to download) |
+| GET | `/audit` | head | audit log, newest first, 50 per page (`type=tickets\|logins\|accounts\|reports`, `user`, `from`, `to`, `page`) |
 
 Example:
 

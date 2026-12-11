@@ -2,9 +2,11 @@
 const bcrypt = require('bcryptjs');
 const db = require('../db');
 const time = require('../utils/time');
+const audit = require('./auditService');
 const { badRequest, conflict, notFound, unauthorized } = require('../utils/errors');
 
 const ROLES = ['staff', 'technician', 'head'];
+const ROLE_LABELS = { staff: 'Office staff', technician: 'IT technician', head: 'IT head' };
 const PUBLIC_FIELDS = 'id, name, email, role, department, active, created_at';
 
 async function hashPassword(plain) {
@@ -15,8 +17,19 @@ async function hashPassword(plain) {
 async function verifyLogin(email, password) {
   const user = db.get('SELECT * FROM users WHERE email = ?', [String(email).trim()]);
   const ok = user ? await bcrypt.compare(String(password), user.password_hash) : false;
-  if (!user || !ok) throw unauthorized('Incorrect email or password.');
-  if (!user.active) throw unauthorized('This account has been disabled. Contact the IT head.');
+  if (!user || !ok) {
+    // The typed email is not stored when it matches no account (people mistype passwords there).
+    audit.tryRecord('login_failed', {
+      targetId: user ? user.id : null,
+      detail: user ? 'Wrong password' : 'Unknown email',
+    });
+    throw unauthorized('Incorrect email or password.');
+  }
+  if (!user.active) {
+    audit.tryRecord('login_failed', { targetId: user.id, detail: 'Account is disabled' });
+    throw unauthorized('This account has been disabled. Contact the IT head.');
+  }
+  audit.tryRecord('login', { actorId: user.id });
   const { password_hash: _, ...safe } = user;
   return safe;
 }
@@ -37,17 +50,43 @@ function getUser(id) {
   return user;
 }
 
-async function createUser({ name, email, password, role, department }) {
+/** `actor` is the IT head adding the account; leave it out for seeded accounts (not logged). */
+async function createUser({ name, email, password, role, department }, actor = null) {
   if (db.get('SELECT id FROM users WHERE email = ?', [email.trim()])) {
     throw conflict('A user with that email already exists.');
   }
   const hash = await hashPassword(password);
-  const { lastId } = db.run(
-    `INSERT INTO users (name, email, password_hash, role, department, active, created_at)
-     VALUES (?, ?, ?, ?, ?, 1, ?)`,
-    [name.trim(), email.trim().toLowerCase(), hash, role, department || null, time.nowISO()]
-  );
-  return getUser(lastId);
+  const id = db.transaction(() => {
+    const { lastId } = db.run(
+      `INSERT INTO users (name, email, password_hash, role, department, active, created_at)
+       VALUES (?, ?, ?, ?, ?, 1, ?)`,
+      [name.trim(), email.trim().toLowerCase(), hash, role, department || null, time.nowISO()]
+    );
+    if (actor) {
+      audit.record('user_created', {
+        actorId: actor.id,
+        targetId: lastId,
+        detail: `Role: ${ROLE_LABELS[role]}`,
+      });
+    }
+    return lastId;
+  });
+  return getUser(id);
+}
+
+/** Readable list of what changed on an account, e.g. "Role: Office staff → IT technician". */
+function describeChanges(before, after, passwordReset) {
+  const changes = [];
+  if (before.name !== after.name) changes.push(`Name: ${before.name} → ${after.name}`);
+  if (before.role !== after.role) {
+    changes.push(`Role: ${ROLE_LABELS[before.role]} → ${ROLE_LABELS[after.role]}`);
+  }
+  if ((before.department || '') !== (after.department || '')) {
+    changes.push(`Department: ${before.department || 'none'} → ${after.department || 'none'}`);
+  }
+  if (before.active !== after.active) changes.push(after.active ? 'Account enabled' : 'Account disabled');
+  if (passwordReset) changes.push('Password changed');
+  return changes.join('; ');
 }
 
 async function updateUser(id, changes, actor) {
@@ -82,8 +121,14 @@ async function updateUser(id, changes, actor) {
   }
   if (!sets.length) return user;
 
-  db.run(`UPDATE users SET ${sets.join(', ')} WHERE id = ?`, [...params, id]);
-  return getUser(id);
+  return db.transaction(() => {
+    const before = getUser(id);
+    db.run(`UPDATE users SET ${sets.join(', ')} WHERE id = ?`, [...params, id]);
+    const after = getUser(id);
+    const detail = describeChanges(before, after, Boolean(changes.password));
+    if (detail) audit.record('user_updated', { actorId: actor.id, targetId: id, detail });
+    return after;
+  });
 }
 
 module.exports = { ROLES, hashPassword, verifyLogin, listUsers, listAssignable, getUser, createUser, updateUser };

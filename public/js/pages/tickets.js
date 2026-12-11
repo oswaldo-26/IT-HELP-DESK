@@ -77,6 +77,8 @@ form.q.addEventListener('input', () => {
         document.querySelectorAll('.it-only').forEach((el) => el.classList.remove('hidden'));
     // IT technicians and the IT head do not submit tickets: no "+ New ticket" button.
     document.getElementById('newTicketBtn').remove();
+    // The IT head assigns tickets to others, so only technicians get the "Me" filter.
+    if (user.role === 'head') form.assignee.querySelector('option[value="me"]').remove();
   } else {
     document.getElementById('pageTitle').textContent = 'My Tickets';
     document.getElementById('newTicketBtn').classList.remove('hidden');
