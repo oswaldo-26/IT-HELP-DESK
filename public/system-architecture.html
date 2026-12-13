@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>System Architecture · IT Help Desk</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="architecture-page">
+  <header class="architecture-header">
+    <div class="architecture-shell flex h-16 items-center justify-between">
+      <a href="/" class="flex items-center gap-3">
+        <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 text-sm font-bold text-white">HD</span>
+        <span class="font-semibold text-slate-900">IT Help Desk</span>
+      </a>
+      <a href="/" class="btn-secondary">← Back to login</a>
+    </div>
+  </header>
+
+  <main class="architecture-shell py-10 lg:py-14">
+    <section class="max-w-3xl">
+      <p class="text-xs font-bold uppercase tracking-[0.18em] text-indigo-600">Technical overview</p>
+      <h1 class="mt-3 text-3xl font-semibold text-slate-950 md:text-4xl">System Architecture</h1>
+      <p class="mt-4 text-base leading-7 text-slate-600">
+        The IT Help Desk is a same-origin web application. Express.js serves both the browser interface and the JSON REST API from one Node.js process.
+      </p>
+    </section>
+
+    <section class="mt-10 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-5 md:p-7" aria-label="Architecture diagram">
+      <div class="architecture-diagram">
+        <div class="arch-column">
+          <div class="arch-column-label">People</div>
+          <div class="arch-node">
+            <div class="arch-node-heading"><span class="arch-dot arch-dot-blue"></span> Users</div>
+            <div class="arch-node-body arch-role-list">
+              <div class="arch-role"><span class="arch-dot arch-dot-blue"></span><span>Office staff</span></div>
+              <div class="arch-role"><span class="arch-dot arch-dot-violet"></span><span>Technician</span></div>
+              <div class="arch-role"><span class="arch-dot arch-dot-teal"></span><span>IT head</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="arch-column">
+          <div class="arch-column-label">Presentation</div>
+          <div class="arch-node">
+            <div class="arch-node-heading"><span class="arch-dot arch-dot-cyan"></span> Browser</div>
+            <div class="arch-node-body">
+              HTML pages<br>
+              JavaScript modules<br>
+              Tailwind CSS<br>
+              Chart.js
+            </div>
+          </div>
+          <div class="arch-node">
+            <div class="arch-node-heading"><span class="arch-dot arch-dot-amber"></span> Client session</div>
+            <div class="arch-node-body">
+              HTTP-only JWT cookie<br>
+              Bearer token fallback
+            </div>
+          </div>
+        </div>
+
+        <div class="arch-column">
+          <div class="arch-column-label">Application</div>
+          <div class="arch-server">
+            <div class="arch-server-top">Node.js / Express Web Service</div>
+            <div class="arch-server-grid">
+              <div class="arch-node">
+                <div class="arch-node-heading"><span class="arch-dot arch-dot-amber"></span> API &amp; Security</div>
+                <div class="arch-node-body">
+                  REST /api/* routes<br>
+                  JWT authentication<br>
+                  Role checks<br>
+                  Validation &amp; rate limits
+                </div>
+              </div>
+              <div class="arch-node">
+                <div class="arch-node-heading"><span class="arch-dot arch-dot-violet"></span> Services</div>
+                <div class="arch-node-body">
+                  Ticket workflow<br>
+                  User management<br>
+                  Reports &amp; audit<br>
+                  SLA &amp; time utilities
+                </div>
+              </div>
+              <div class="arch-node">
+                <div class="arch-node-heading"><span class="arch-dot arch-dot-green"></span> Background</div>
+                <div class="arch-node-body">
+                  Overdue monitor<br>
+                  Holiday refresh<br>
+                  Event notifier
+                </div>
+              </div>
+              <div class="arch-node">
+                <div class="arch-node-heading"><span class="arch-dot arch-dot-cyan"></span> Static server</div>
+                <div class="arch-node-body">
+                  HTML pages<br>
+                  CSS &amp; JavaScript<br>
+                  Images &amp; icons
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="arch-column">
+          <div class="arch-column-label">Data &amp; Integrations</div>
+          <div class="arch-node">
+            <div class="arch-node-heading"><span class="arch-dot arch-dot-green"></span> SQLite via sql.js</div>
+            <div class="arch-node-body">
+              In-process database<br>
+              Users, tickets, history<br>
+              Audit records &amp; SLA data
+            </div>
+          </div>
+          <div class="arch-node">
+            <div class="arch-node-heading"><span class="arch-dot arch-dot-cyan"></span> SQLite file</div>
+            <div class="arch-node-body">
+              Atomic writes after changes<br>
+              DB_PATH configuration<br>
+              Optional Render persistent disk
+            </div>
+          </div>
+          <div class="arch-node">
+            <div class="arch-node-heading"><span class="arch-dot arch-dot-red"></span> External services</div>
+            <div class="arch-node-body">
+              Nager.Date public holidays<br>
+              Gmail or EmailJS notifications
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mt-12">
+      <h2 class="text-xl font-semibold text-slate-950">How a request flows</h2>
+      <div class="arch-flow-grid mt-5">
+        <article class="arch-flow-step">
+          <span class="arch-flow-number">1</span>
+          <h3 class="mt-3 font-semibold text-slate-900">User action</h3>
+          <p class="mt-2 text-sm leading-6 text-slate-600">A user submits a ticket, changes a status, or opens a report.</p>
+        </article>
+        <article class="arch-flow-step">
+          <span class="arch-flow-number">2</span>
+          <h3 class="mt-3 font-semibold text-slate-900">Browser request</h3>
+          <p class="mt-2 text-sm leading-6 text-slate-600">JavaScript sends a same-origin request to the <code>/api</code> endpoint.</p>
+        </article>
+        <article class="arch-flow-step">
+          <span class="arch-flow-number">3</span>
+          <h3 class="mt-3 font-semibold text-slate-900">Express middleware</h3>
+          <p class="mt-2 text-sm leading-6 text-slate-600">Helmet, authentication, validation, and role guards process the request.</p>
+        </article>
+        <article class="arch-flow-step">
+          <span class="arch-flow-number">4</span>
+          <h3 class="mt-3 font-semibold text-slate-900">Application service</h3>
+          <p class="mt-2 text-sm leading-6 text-slate-600">Business rules update workflow, SLA timestamps, history, and report data.</p>
+        </article>
+        <article class="arch-flow-step">
+          <span class="arch-flow-number">5</span>
+          <h3 class="mt-3 font-semibold text-slate-900">Database response</h3>
+          <p class="mt-2 text-sm leading-6 text-slate-600">sql.js reads or changes SQLite data, saves atomically, and returns JSON.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="mt-12 grid gap-5 md:grid-cols-3">
+      <article class="rounded-2xl border border-slate-200 bg-white p-6">
+        <p class="text-xs font-bold uppercase tracking-widest text-indigo-600">Frontend</p>
+        <h2 class="mt-2 font-semibold text-slate-950">Browser application</h2>
+        <p class="mt-3 text-sm leading-6 text-slate-600">
+          HTML pages and JavaScript modules provide role-specific interfaces. Shared modules handle API calls, authentication, and layout. Chart.js and Tailwind CSS provide reporting visuals and responsive styling.
+        </p>
+      </article>
+      <article class="rounded-2xl border border-slate-200 bg-white p-6">
+        <p class="text-xs font-bold uppercase tracking-widest text-violet-600">Backend</p>
+        <h2 class="mt-2 font-semibold text-slate-950">Express &amp; services</h2>
+        <p class="mt-3 text-sm leading-6 text-slate-600">
+          The REST router separates authentication, ticket, user, report, holiday, and audit operations. Services enforce status transitions, SLA calculations, assignments, and role permissions.
+        </p>
+      </article>
+      <article class="rounded-2xl border border-slate-200 bg-white p-6">
+        <p class="text-xs font-bold uppercase tracking-widest text-teal-700">Data &amp; jobs</p>
+        <h2 class="mt-2 font-semibold text-slate-950">SQLite &amp; background work</h2>
+        <p class="mt-3 text-sm leading-6 text-slate-600">
+          sql.js keeps the database in process memory and atomically writes it to disk. A minute-based monitor detects missed SLA targets, while a background notifier supports logging and optional email delivery.
+        </p>
+      </article>
+    </section>
+
+    <section class="mt-12 rounded-2xl border border-amber-200 bg-amber-50 p-6">
+      <h2 class="font-semibold text-slate-950">Deployment and persistence</h2>
+      <p class="mt-2 text-sm leading-6 text-slate-700">
+        Render hosts the Node.js process behind HTTPS. The default SQLite file is <code>data/helpdesk.db</code>; a mounted persistent disk should be configured with <code>DB_PATH</code> for durable data. The app is designed to run as a single instance because the SQLite database is maintained in memory.
+      </p>
+    </section>
+  </main>
+</body>
+</html>
