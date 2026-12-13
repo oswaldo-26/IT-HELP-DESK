@@ -16,6 +16,7 @@ const { seedIfEmpty } = require('./src/seed');
 const notifier = require('./src/services/notifier');
 const overdueMonitor = require('./src/services/overdueMonitor');
 const holidays = require('./src/services/holidayService');
+const emailNotifications = require('./src/services/emailNotifications');
 
 function registerNotificationLogging() {
   notifier.on('ticket:created', (t) => console.log(`[event] ${t.code} created (${t.priority})`));
@@ -33,6 +34,7 @@ async function main() {
   const stopHolidays = await holidays.start();
   await seedIfEmpty();
   registerNotificationLogging();
+  emailNotifications.register();
   const stopMonitor = overdueMonitor.start(config.overdueScanMs);
 
   const app = createApp();

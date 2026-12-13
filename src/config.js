@@ -35,10 +35,12 @@ const dbPath =
   process.env.DB_PATH ||
   (env === 'test' ? ':memory:' : path.join(__dirname, '..', 'data', 'helpdesk.db'));
 
+const port = int(process.env.PORT, 3000);
+
 const config = {
   env,
   isTest: env === 'test',
-  port: int(process.env.PORT, 3000),
+  port,
   jwtSecret,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '8h',
   dbPath,
@@ -69,6 +71,19 @@ const config = {
 
   // How often (ms) the background overdue monitor scans for SLA breaches. 0 disables it.
   overdueScanMs: int(process.env.OVERDUE_SCAN_MS, 60_000),
+
+  // Address people use to open the app; used for links in e-mails.
+  appUrl: (process.env.APP_URL || `http://localhost:${port}`).trim().replace(/\/+$/, ''),
+  // Gmail account that e-mails technicians when a ticket is assigned (both empty = off).
+  gmailUser: (process.env.GMAIL_USER || '').trim(),
+  // Google shows App Passwords in groups of four ("abcd efgh ..."); spaces are removed.
+  gmailAppPassword: (process.env.GMAIL_APP_PASSWORD || '').replace(/\s+/g, ''),
+  // EmailJS: backup (or only) way to send, over HTTPS, for hosts that block Gmail's ports.
+  emailjsServiceId: (process.env.EMAILJS_SERVICE_ID || '').trim(),
+  emailjsTemplateId: (process.env.EMAILJS_TEMPLATE_ID || '').trim(),
+  emailjsPublicKey: (process.env.EMAILJS_PUBLIC_KEY || '').trim(),
+  emailjsPrivateKey: (process.env.EMAILJS_PRIVATE_KEY || '').trim(),
+  emailFromName: (process.env.EMAIL_FROM_NAME || 'IT Help Desk').trim(),
 };
 
 module.exports = config;

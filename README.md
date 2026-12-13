@@ -24,7 +24,7 @@ time** and **resolution time** against SLA targets, with an **overdue ticket rep
 ```bash
 npm install
 npm start               # http://localhost:3000
-npm test                # 93 Jest + Supertest tests
+npm test                # 113 Jest + Supertest tests
 ```
 
 On first start the database is created and filled with demo data (`SEED_DEMO=true`).
@@ -61,6 +61,7 @@ Environment variables (see [.env.example](.env.example)):
 | `SEED_DEMO` | `true` for a public demo, `false` for real use |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | set your own when `SEED_DEMO=false` |
 | `DB_PATH` | only with a persistent disk: a file under its mount path |
+| `EMAILJS_SERVICE_ID`, `EMAILJS_TEMPLATE_ID`, `EMAILJS_PUBLIC_KEY`, `EMAILJS_PRIVATE_KEY`, `APP_URL` | optional, to e-mail technicians; use EmailJS here because the free plan blocks Gmail (see [E-mail to technicians](#e-mail-to-technicians)) |
 
 Do not set `PORT`; Render provides it.
 
@@ -153,6 +154,45 @@ by Nager.Date are skipped; check the list at `GET /api/holidays`, because late p
 A background job (`src/services/overdueMonitor.js`) checks every minute and writes an
 **SLA alert** into the ticket history the first time a target is missed.
 
+### E-mail to technicians
+
+When a ticket is assigned, the technician gets an e-mail with the ticket code, title, priority,
+requester, respond-by and resolve-by times, and a link to the ticket. E-mails are off until you set
+up one or both of these free services in `.env` (never commit `.env`, and never put real values in
+`.env.example`):
+
+| Service | Free limit | Settings | Works on Render free plan? |
+|---|---|---|---|
+| Gmail with [Nodemailer](https://nodemailer.com) | about 500 a day | `GMAIL_USER`, `GMAIL_APP_PASSWORD` | no, the ports it needs are blocked |
+| [EmailJS](https://www.emailjs.com) REST API | about 200 a month | `EMAILJS_SERVICE_ID`, `EMAILJS_TEMPLATE_ID`, `EMAILJS_PUBLIC_KEY`, `EMAILJS_PRIVATE_KEY` | yes, it uses normal HTTPS |
+
+With both set up, Gmail is tried first and EmailJS is the backup when Gmail fails. Also set `APP_URL`
+so the link in the e-mail opens your site. After a restart the log shows which services are used,
+for example `[email] Technicians are e-mailed when a ticket is assigned (Gmail, then EmailJS).`
+
+**Gmail:** turn on **2-Step Verification** for the account, then create an **App Password**
+(Google Account → Security → App passwords). It is a 16-letter code, not the normal Gmail password.
+
+**EmailJS:** create a free account at emailjs.com, then:
+
+1. *Email Services → Add New Service → Gmail*, and connect the help desk Gmail account.
+2. *Email Templates → Create New Template*, and set **To Email** to `{{to_email}}`, **Subject** to
+   `{{subject}}`, **From Name** to `{{from_name}}` and the content to `{{message}}`.
+3. *Account → Security*: turn on **Allow EmailJS API for non-browser applications** (otherwise
+   EmailJS refuses requests from the server). Turning on strict mode as well is recommended.
+4. Copy the service ID, template ID, and the public and private keys (*Account → General*) into `.env`.
+
+| Situation | What happens |
+|---|---|
+| IT head assigns or reassigns a ticket | the new technician gets one e-mail |
+| A technician takes a ticket themselves | no e-mail (they already know) |
+| Sample address such as `tech1@helpdesk.local` | skipped, because it cannot receive mail; give a technician a real address to try it |
+| Gmail fails (down, wrong password, ports blocked) | EmailJS sends it, if EmailJS is set up |
+| Every service fails | the ticket is still assigned; the errors are written to the log |
+
+**Render's free web services block the ports Gmail uses** (465 and 587), so on Render's free plan set
+up EmailJS and leave the Gmail settings empty. Gmail works locally and on paid Render instances.
+
 ---
 
 ## Project structure
@@ -171,6 +211,8 @@ src/
   routes/index.js            REST API
   integrations/
     nagerDate.js             Nager.Date public-holiday API client
+    gmail.js                 sends e-mail through Gmail (Nodemailer)
+    emailjs.js               sends e-mail through the EmailJS REST API
   services/
     ticketService.js         workflow rules, timestamps, history
     reportService.js         dashboard stats, overdue report, CSV
@@ -179,6 +221,8 @@ src/
     auditService.js          audit log: logins, account changes, exports + ticket history
     userService.js           users, bcrypt hashing (async)
     notifier.js              EventEmitter for callbacks (email/SMS hooks go here)
+    emailNotifications.js    e-mails a technician when a ticket is assigned to them
+    mailer.js                tries Gmail first, then EmailJS as a backup
   utils/
     time.js                  date computations (durations, business hours, time zones)
     sla.js                   SLA targets, due dates, breach evaluation
@@ -251,5 +295,5 @@ npm run build:css      # or: npm run watch:css
 ## Configuration
 
 See [.env.example](.env.example) for every setting (JWT secret, database path, demo data,
-SLA mode, office hours, time-zone offset, holiday country, overdue scan interval).
+SLA mode, office hours, time-zone offset, holiday country, overdue scan interval, Gmail and EmailJS e-mail).
 
