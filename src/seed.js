@@ -212,7 +212,27 @@ function createDemoTickets(people, now = new Date()) {
     staff[2],
     ago(11)
   );
+
+  // Unassigned tickets for testing assignment (and the e-mail sent to the technician).
+  // Recent and mostly low/medium priority, so they are not overdue straight away.
+  UNASSIGNED_ISSUES.forEach(([title, category, priority, description], n) => {
+    const requester = staff[(n * 3 + 4) % staff.length];
+    tickets.createTicket({ title, description, category, priority }, requester, ago(0.25 + n * 0.4));
+  });
 }
+
+const UNASSIGNED_ISSUES = [
+  ['Shared folder access for new project', 'Account / Access', 'high', 'Our team needs access to \\\\fileserver\\Projects\\2027-Launch by tomorrow.'],
+  ['Mouse double-clicks by itself', 'Hardware', 'low', 'My mouse opens files twice when I click once. Tried another USB port.'],
+  ['Cannot print in color', 'Printer', 'low', 'The 3rd floor printer only prints in black and white even when I choose color.'],
+  ['Request: second monitor', 'Hardware', 'medium', 'I need a second monitor for reconciling reports side by side. Manager approved.'],
+  ['Zoom keeps freezing', 'Software', 'medium', 'Zoom freezes for a few seconds every time someone shares their screen.'],
+  ['Forgot email password', 'Account / Access', 'medium', 'I changed my password last week and now I cannot remember it.'],
+  ['Wi-Fi drops in Conference Room A', 'Network / Internet', 'medium', 'Laptops lose Wi-Fi in Conference Room A during meetings.'],
+  ['Spam emails getting through', 'Email', 'low', 'I received many suspicious emails today asking me to "verify my account".'],
+  ['Install Google Chrome', 'Software', 'low', 'Please install Google Chrome; one of our vendor portals does not work in Edge.'],
+  ['Laptop battery drains fast', 'Hardware', 'low', 'My laptop battery goes from 100% to 20% in about an hour.'],
+];
 
 async function ensureAdmin() {
   const head = db.get("SELECT id FROM users WHERE role = 'head' LIMIT 1");
