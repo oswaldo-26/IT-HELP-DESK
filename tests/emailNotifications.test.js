@@ -279,6 +279,7 @@ describe('IT head contacts the assigned technician', () => {
       .set(as('head'))
       .send({ message: 'Please take a look.' });
     expect(unconfigured.status).toBe(503);
+    expect(unconfigured.body.error).toContain('Set up Gmail or EmailJS in Render settings');
 
     gmailIsSetUp();
     fake.sendMail.mockRejectedValue(new Error('SMTP unavailable'));
@@ -288,6 +289,7 @@ describe('IT head contacts the assigned technician', () => {
       .send({ message: 'Please take a look.' });
     expect(failed.status).toBe(502);
     expect(failed.body.error).toContain('Email could not be delivered');
+    expect(failed.body.error).toContain('Render logs');
     expect(fake.sendMail).toHaveBeenCalledTimes(1);
   });
 });

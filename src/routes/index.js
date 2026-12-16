@@ -40,7 +40,7 @@ const holidays = require('../services/holidayService');
 const audit = require('../services/auditService');
 const mailer = require('../services/mailer');
 const sla = require('../utils/sla');
-const { AppError, badRequest, conflict } = require('../utils/errors');
+const { badRequest, conflict } = require('../utils/errors');
 
 const router = express.Router();
 
@@ -157,7 +157,9 @@ router.post(
       throw conflict('This ticket has no assigned technician to contact.');
     }
     if (!mailer.isConfigured()) {
-      throw new AppError(503, 'Email is not configured. Set up Gmail or EmailJS to send messages.');
+      return res.status(503).json({
+        error: 'Email is not configured on the server. Set up Gmail or EmailJS in Render settings.',
+      });
     }
 
     const subjectTitle = ticket.title.replace(/[\r\n]+/g, ' ').trim();
@@ -176,7 +178,9 @@ router.post(
       });
     } catch (err) {
       console.error(`[email] Could not contact technician for ${ticket.code}:`, err);
-      throw new AppError(502, 'Email could not be delivered. Please try again.');
+      return res.status(502).json({
+        error: 'Email could not be delivered. Check the Render logs for the email-provider error.',
+      });
     }
     tickets.addHistory(ticket.id, req.user.id, 'technician_contacted', {
       note: 'E-mailed the assigned technician',
