@@ -15,6 +15,7 @@
  *  PATCH  /api/tickets/:id/status      change status
  *  PATCH  /api/tickets/:id/priority    change priority         (head)
  *  POST   /api/tickets/:id/comments    add a comment
+ *  POST   /api/tickets/:id/contact-technician  e-mail assignee (head)
  *
  *  GET    /api/users/assignable        technicians + heads     (IT)
  *  GET    /api/users                   all users               (head)
@@ -37,8 +38,9 @@ const users = require('../services/userService');
 const reports = require('../services/reportService');
 const holidays = require('../services/holidayService');
 const audit = require('../services/auditService');
+const mailer = require('../services/mailer');
 const sla = require('../utils/sla');
-const { badRequest } = require('../utils/errors');
+const { AppError, badRequest, conflict } = require('../utils/errors');
 
 const router = express.Router();
 
@@ -143,6 +145,45 @@ router.post('/tickets/:id/comments', authenticate, validate(v.comment), (req, re
   const ticket = tickets.addComment(parseId(req), req.body.note.trim(), req.user);
   res.status(201).json({ ticket });
 });
+
+router.post(
+  '/tickets/:id/contact-technician',
+  authenticate,
+  requireRole('head'),
+  validate(v.contactTechnician),
+  async (req, res) => {
+    const ticket = tickets.getTicket(parseId(req), req.user);
+    if (ticket.assignee_role !== 'technician' || !ticket.assignee_email) {
+      throw conflict('This ticket has no assigned technician to contact.');
+    }
+    if (!mailer.isConfigured()) {
+      throw new AppError(503, 'Email is not configured. Set up Gmail or EmailJS to send messages.');
+    }
+
+    const subjectTitle = ticket.title.replace(/[\r\n]+/g, ' ').trim();
+    let via;
+    try {
+      via = await mailer.send({
+        to: ticket.assignee_email,
+        subject: `Re: [${ticket.code}] ${subjectTitle}`,
+        text: [
+          `Message from ${req.user.name} (IT Head):`,
+          '',
+          req.body.message.trim(),
+          '',
+          `Ticket: ${config.appUrl}/ticket?id=${ticket.id}`,
+        ].join('\n'),
+      });
+    } catch (err) {
+      console.error(`[email] Could not contact technician for ${ticket.code}:`, err);
+      throw new AppError(502, 'Email could not be delivered. Please try again.');
+    }
+    tickets.addHistory(ticket.id, req.user.id, 'technician_contacted', {
+      note: 'E-mailed the assigned technician',
+    });
+    res.json({ sent: true, via });
+  }
+);
 
 /* ---------------------------- Users ---------------------------- */
 

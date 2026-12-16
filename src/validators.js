@@ -48,6 +48,12 @@ function comment(body) {
   return [];
 }
 
+function contactTechnician(body) {
+  if (!isText(body.message)) return ['Message cannot be empty.'];
+  if (body.message.length > 2000) return ['Message is too long (max 2000).'];
+  return [];
+}
+
 function priority(body) {
   return PRIORITIES.includes(body.priority) ? [] : ['Choose a valid priority.'];
 }
@@ -73,4 +79,14 @@ function updateUser(body) {
   return errors;
 }
 
-module.exports = { login, newTicket, assign, status, comment, priority, newUser, updateUser };
+module.exports = {
+  login,
+  newTicket,
+  assign,
+  status,
+  comment,
+  contactTechnician,
+  priority,
+  newUser,
+  updateUser,
+};

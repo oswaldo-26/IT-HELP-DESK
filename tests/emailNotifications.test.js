@@ -209,6 +209,89 @@ describe('sending when a ticket is assigned', () => {
   });
 });
 
+describe('IT head contacts the assigned technician', () => {
+  async function assignedTicket(title) {
+    const ticketId = await newTicket(title);
+    await assign(ticketId, 'head', 'tech');
+    return ticketId;
+  }
+
+  test('sends through the configured mailer with a fixed recipient and ticket subject', async () => {
+    const ticketId = await assignedTicket('Printer\r\noffline');
+    const res = await request(app)
+      .post(`/api/tickets/${ticketId}/contact-technician`)
+      .set(as('head'))
+      .send({ message: 'Please check the printer connection.' });
+
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ sent: true, via: 'Gmail' });
+    expect(fake.sendMail).toHaveBeenCalledTimes(1);
+    expect(fake.sendMail.mock.calls[0][0]).toMatchObject({
+      to: 'tom.tech@company.ph',
+      subject: `Re: [HD-${String(ticketId).padStart(5, '0')}] Printer offline`,
+    });
+    expect(fake.sendMail.mock.calls[0][0].text).toContain('Message from Hannah Head (IT Head):');
+    expect(fake.sendMail.mock.calls[0][0].text).toContain('Please check the printer connection.');
+    expect(fake.sendMail.mock.calls[0][0].text).toContain(`/ticket?id=${ticketId}`);
+
+    const history = (await request(app).get(`/api/tickets/${ticketId}`).set(as('head'))).body.ticket.history;
+    expect(history[history.length - 1]).toMatchObject({
+      action: 'technician_contacted',
+      actor_id: ids.head,
+      note: 'E-mailed the assigned technician',
+    });
+  });
+
+  test('only the IT head may send a technician message', async () => {
+    const ticketId = await assignedTicket();
+    const res = await request(app)
+      .post(`/api/tickets/${ticketId}/contact-technician`)
+      .set(as('tech'))
+      .send({ message: 'Please take a look.' });
+
+    expect(res.status).toBe(403);
+    expect(fake.sendMail).not.toHaveBeenCalled();
+  });
+
+  test('requires an assigned technician and a non-empty message', async () => {
+    const ticketId = await newTicket();
+    const noAssignee = await request(app)
+      .post(`/api/tickets/${ticketId}/contact-technician`)
+      .set(as('head'))
+      .send({ message: 'Please take a look.' });
+    expect(noAssignee.status).toBe(409);
+
+    await assign(ticketId, 'head', 'tech');
+    const noMessage = await request(app)
+      .post(`/api/tickets/${ticketId}/contact-technician`)
+      .set(as('head'))
+      .send({ message: '  ' });
+    expect(noMessage.status).toBe(400);
+    expect(fake.sendMail).not.toHaveBeenCalled();
+  });
+
+  test('reports missing mail configuration and provider failures', async () => {
+    const ticketId = await assignedTicket();
+    gmailIsOff();
+    emailjsIsOff();
+    const unconfigured = await request(app)
+      .post(`/api/tickets/${ticketId}/contact-technician`)
+      .set(as('head'))
+      .send({ message: 'Please take a look.' });
+    expect(unconfigured.status).toBe(503);
+
+    gmailIsSetUp();
+    fake.sendMail.mockRejectedValue(new Error('SMTP unavailable'));
+    const failed = await request(app)
+      .post(`/api/tickets/${ticketId}/contact-technician`)
+      .set(as('head'))
+      .send({ message: 'Please take a look.' });
+    expect(failed.status).toBe(502);
+    expect(failed.body.error).toContain('Email could not be delivered');
+    expect(fake.sendMail).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('EmailJS', () => {
   const mail = { to: 'tom.tech@company.ph', subject: '[HD-00007] Assigned to you', text: 'Hi Tom' };
 

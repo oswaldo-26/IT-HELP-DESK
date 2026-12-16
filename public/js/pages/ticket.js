@@ -24,6 +24,7 @@ const ACTION_STYLE = {
   reopened: ['bg-amber-500', 'reopened the ticket'],
   comment: ['bg-slate-400', 'commented'],
   priority_change: ['bg-orange-500', 'changed the priority'],
+  technician_contacted: ['bg-indigo-500', 'contacted the assigned technician by email'],
   sla_breach: ['bg-rose-600', 'SLA alert'],
 };
 
@@ -139,6 +140,15 @@ function renderActions() {
   const parts = [];
   const active = !['resolved', 'closed'].includes(ticket.status);
 
+  if (user.role === 'head' && ticket.assignee_role === 'technician' && ticket.assignee_email) {
+    parts.push(`<form id="contactTechnicianForm" class="space-y-2">
+      <label class="label" for="technicianMessage">Message to ${esc(ticket.assignee_name)}</label>
+      <textarea id="technicianMessage" class="input min-h-[80px]" maxlength="2000" required placeholder="Write a message to the assigned technician…"></textarea>
+      <p class="break-words text-xs text-slate-500">Subject: Re: [${esc(ticket.code)}] ${esc(ticket.title)}</p>
+      <button class="btn-secondary w-full" type="submit">Send email</button>
+    </form>`);
+  }
+
   if (active && user.role === 'head') {
     parts.push(`<form id="assignForm" class="space-y-2">
       <label class="label" for="assigneeId">${ticket.assignee_id ? 'Reassign to' : 'Assign to'}</label>
@@ -193,6 +203,29 @@ async function run(promise, message) {
 }
 
 function wireActions() {
+  const contactForm = document.getElementById('contactTechnicianForm');
+  if (contactForm) {
+    contactForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const message = document.getElementById('technicianMessage').value.trim();
+      if (!message) return;
+      const button = contactForm.querySelector('button[type="submit"]');
+      button.disabled = true;
+      try {
+        const result = await api(`/tickets/${id}/contact-technician`, {
+          method: 'POST',
+          body: { message },
+        });
+        contactForm.reset();
+        toast(`Email sent via ${result.via}`);
+      } catch (err) {
+        toast(err.message, 'error');
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+
   const assignForm = document.getElementById('assignForm');
   if (assignForm) {
     assignForm.addEventListener('submit', (e) => {

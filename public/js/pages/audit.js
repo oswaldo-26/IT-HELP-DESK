@@ -3,8 +3,10 @@ import { api, initPage, esc, fmtDate, STATUS_LABEL, toast } from '../app.js';
 const form = document.getElementById('filters');
 const prev = document.getElementById('prevPage');
 const next = document.getElementById('nextPage');
+const rows = document.getElementById('rows');
 let page = 1;
 let latest = 0;
+let searchTimer;
 
 const ROLE = { staff: 'Office staff', technician: 'IT technician', head: 'IT head' };
 const GREY = 'bg-slate-100 text-slate-700';
@@ -20,6 +22,7 @@ const ACTION = {
   reopened: ['Ticket reopened', AMBER],
   comment: ['Comment added', GREY],
   priority_change: ['Priority changed', AMBER],
+  technician_contacted: ['Technician emailed', BLUE],
   sla_breach: ['SLA missed', RED],
   login: ['Logged in', GREEN],
   logout: ['Logged out', GREY],
@@ -39,9 +42,7 @@ function actorCell(e) {
 function detailCell(e) {
   const lines = [];
   if (e.ticket_id) {
-    lines.push(
-      `<a href="/ticket?id=${e.ticket_id}" class="font-medium text-indigo-700 hover:underline">${e.ticket_code}</a> · ${esc(e.ticket_title)}`
-    );
+    lines.push(`<span class="font-medium text-indigo-700">${esc(e.ticket_code)}</span> · ${esc(e.ticket_title)}`);
   }
   if (e.target_name) lines.push(`<span class="font-medium">${esc(e.target_name)}</span> · ${esc(e.target_email)}`);
   const moved =
@@ -60,6 +61,7 @@ function dayStart(value, addDays = 0) {
 
 async function load() {
   const params = new URLSearchParams({ page });
+  if (form.search.value.trim()) params.set('q', form.search.value.trim());
   if (form.type.value) params.set('type', form.type.value);
   if (form.user.value) params.set('user', form.user.value);
   if (form.from.value) params.set('from', dayStart(form.from.value));
@@ -71,11 +73,16 @@ async function load() {
     const data = await api(`/audit?${params}`);
     if (request !== latest) return; // a newer filter change is already loading
     page = data.page;
-    document.getElementById('rows').innerHTML =
+    rows.innerHTML =
       data.entries
         .map((e) => {
           const [label, color] = ACTION[e.action] || [e.action, GREY];
-          return `<tr>
+          const ticketId = Number(e.ticket_id);
+          const ticketRow =
+            Number.isInteger(ticketId) && ticketId > 0
+              ? `class="cursor-pointer hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500" role="link" tabindex="0" data-ticket-id="${ticketId}" aria-label="Open ticket ${esc(e.ticket_code)}: ${esc(e.ticket_title)}"`
+              : '';
+          return `<tr ${ticketRow}>
           <td class="whitespace-nowrap px-5 py-3 text-slate-600">${fmtDate(e.created_at)}</td>
           <td class="whitespace-nowrap px-3 py-3">${actorCell(e)}</td>
           <td class="px-3 py-3"><span class="badge ${color}">${esc(label)}</span></td>
@@ -93,6 +100,20 @@ async function load() {
   }
 }
 
+function openTicket(row) {
+  window.location.assign(`/ticket?id=${encodeURIComponent(row.dataset.ticketId)}`);
+}
+
+rows.addEventListener('click', (event) => {
+  const row = event.target.closest('tr[data-ticket-id]');
+  if (row) openTicket(row);
+});
+rows.addEventListener('keydown', (event) => {
+  if (event.key !== 'Enter') return;
+  const row = event.target.closest('tr[data-ticket-id]');
+  if (row) openTicket(row);
+});
+
 function goTo(newPage) {
   page = newPage;
   load();
@@ -100,7 +121,14 @@ function goTo(newPage) {
 }
 
 form.addEventListener('submit', (e) => e.preventDefault());
-form.addEventListener('change', () => goTo(1));
+form.addEventListener('change', () => {
+  clearTimeout(searchTimer);
+  goTo(1);
+});
+form.search.addEventListener('input', () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => goTo(1), 250);
+});
 prev.addEventListener('click', () => goTo(page - 1));
 next.addEventListener('click', () => goTo(page + 1));
 

@@ -2,6 +2,7 @@ const request = require('supertest');
 const db = require('../src/db');
 const createApp = require('../src/app');
 const users = require('../src/services/userService');
+const auditService = require('../src/services/auditService');
 const overdueMonitor = require('../src/services/overdueMonitor');
 
 let app;
@@ -149,6 +150,8 @@ describe('ticket lifecycle with response-time tracking', () => {
     expect(res.status).toBe(200);
     expect(res.body.ticket.status).toBe('assigned');
     expect(res.body.ticket.assignee_id).toBe(ids.tech);
+    expect(res.body.ticket.assignee_email).toBe('tech@test.local');
+    expect(res.body.ticket.assignee_role).toBe('technician');
     expect(res.body.ticket.assigned_at).toBeTruthy();
     expect(res.body.ticket.first_response_at).toBeNull();
   });
@@ -395,6 +398,54 @@ describe('audit log (IT head)', () => {
     await request(app).get('/api/reports/overdue?format=csv').set(as('tech'));
     const exported = (await audit('?type=reports')).entries[0];
     expect(exported).toMatchObject({ action: 'report_exported', actor_name: 'Tom Tech' });
+  });
+
+  test('filters technician ticket work separately from other ticket activity', async () => {
+    const ticketId = db.get('SELECT id FROM tickets ORDER BY id LIMIT 1').id;
+    db.run(
+      `INSERT INTO ticket_history (ticket_id, actor_id, action, note, created_at)
+       VALUES (?, ?, 'comment', 'Checked the workstation setup', ?)`,
+      [ticketId, ids.tech, new Date().toISOString()]
+    );
+    db.run(
+      `INSERT INTO ticket_history (ticket_id, actor_id, action, note, created_at)
+       VALUES (?, ?, 'comment', 'Requester follow-up', ?)`,
+      [ticketId, ids.staff, new Date().toISOString()]
+    );
+
+    const { entries, total } = await audit('?type=technicians');
+    expect(total).toBeGreaterThan(0);
+    expect(entries.every((entry) => entry.actor_role === 'technician')).toBe(true);
+    expect(entries.some((entry) => entry.detail === 'Checked the workstation setup')).toBe(true);
+    expect(entries.some((entry) => entry.detail === 'Requester follow-up')).toBe(false);
+  });
+
+  test('searches audit entries by action, person, ticket reference and details', async () => {
+    auditService.record('report_exported', {
+      actorId: ids.head,
+      detail: 'Audit-search-check-731',
+    });
+
+    const byDetail = await audit('?q=Audit-search-check-731');
+    expect(byDetail.total).toBe(1);
+    expect(byDetail.entries[0]).toMatchObject({
+      action: 'report_exported',
+      actor_name: 'Hannah Head',
+      detail: 'Audit-search-check-731',
+    });
+
+    const byAction = await audit('?q=report_exported');
+    expect(byAction.total).toBeGreaterThan(0);
+    expect(byAction.entries.every((entry) => entry.action === 'report_exported')).toBe(true);
+
+    const byPerson = await audit('?q=Hannah%20Head');
+    expect(byPerson.total).toBeGreaterThan(0);
+    expect(byPerson.entries.every((entry) => entry.actor_name === 'Hannah Head')).toBe(true);
+
+    const ticket = (await audit('?type=tickets')).entries[0];
+    const byTicket = await audit(`?q=${encodeURIComponent(ticket.ticket_code)}`);
+    expect(byTicket.total).toBeGreaterThan(0);
+    expect(byTicket.entries.every((entry) => entry.ticket_code === ticket.ticket_code)).toBe(true);
   });
 
   test('filters by date and pages newest first', async () => {

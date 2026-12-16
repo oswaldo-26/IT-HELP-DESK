@@ -14,13 +14,13 @@ const time = require('../utils/time');
 const { ticketCode } = require('./ticketService');
 const { badRequest } = require('../utils/errors');
 
-/** Filter value → the actions it covers. "tickets" means everything in ticket_history. */
+/** Filter value → the actions it covers. */
 const ACTIONS = {
   logins: ['login', 'login_failed', 'logout'],
   accounts: ['user_created', 'user_updated'],
   reports: ['report_exported'],
 };
-const TYPES = ['tickets', ...Object.keys(ACTIONS)];
+const TYPES = ['tickets', 'technicians', ...Object.keys(ACTIONS)];
 const PAGE_SIZE = 50;
 
 function record(action, { actorId = null, targetId = null, detail = null, at } = {}) {
@@ -47,6 +47,11 @@ const EVENTS = `
   SELECT 'audit', id, created_at, actor_id, action, NULL, target_id, NULL, NULL, detail
     FROM audit_log`;
 
+const LIST_FROM = `FROM (${EVENTS}) e
+  LEFT JOIN users actor ON actor.id = e.actor_id
+  LEFT JOIN users target ON target.id = e.target_id
+  LEFT JOIN tickets t ON t.id = e.ticket_id`;
+
 function parseDate(value, name) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) throw badRequest(`Invalid "${name}" date.`);
@@ -54,17 +59,32 @@ function parseDate(value, name) {
 }
 
 /**
- * filters: type (see TYPES), user (id: did it, or had it done to their account),
+ * filters: q (search action, people, ticket reference/title, or detail), type (see TYPES),
+ *          user (id: did it, or had it done to their account),
  *          from (inclusive) / to (exclusive) ISO times, page (from 1)
  */
 function list(filters = {}) {
   const where = [];
   const params = [];
 
+  if (filters.q && String(filters.q).trim()) {
+    const query = `%${String(filters.q).trim()}%`;
+    where.push(`(
+      e.action LIKE ? OR COALESCE(e.detail, '') LIKE ?
+      OR COALESCE(actor.name, '') LIKE ? OR COALESCE(actor.email, '') LIKE ?
+      OR COALESCE(target.name, '') LIKE ? OR COALESCE(target.email, '') LIKE ?
+      OR COALESCE(t.title, '') LIKE ?
+      OR ('HD-' || printf('%05d', e.ticket_id)) LIKE ?
+    )`);
+    params.push(...Array(8).fill(query));
+  }
+
   if (filters.type) {
     if (!TYPES.includes(filters.type)) throw badRequest('Unknown activity type.');
     if (filters.type === 'tickets') {
       where.push("e.source = 'ticket'");
+    } else if (filters.type === 'technicians') {
+      where.push("e.source = 'ticket' AND actor.role = 'technician'");
     } else {
       const actions = ACTIONS[filters.type];
       where.push(`e.source = 'audit' AND e.action IN (${actions.map(() => '?').join(',')})`);
@@ -87,7 +107,7 @@ function list(filters = {}) {
   }
 
   const clause = where.length ? `WHERE ${where.join(' AND ')}` : '';
-  const { total } = db.get(`SELECT COUNT(*) AS total FROM (${EVENTS}) e ${clause}`, params);
+  const { total } = db.get(`SELECT COUNT(*) AS total ${LIST_FROM} ${clause}`, params);
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const page = Math.min(Math.max(1, Math.floor(Number(filters.page)) || 1), pages);
 
@@ -95,10 +115,7 @@ function list(filters = {}) {
     .all(
       `SELECT e.*, actor.name AS actor_name, actor.role AS actor_role,
               target.name AS target_name, target.email AS target_email, t.title AS ticket_title
-         FROM (${EVENTS}) e
-         LEFT JOIN users actor  ON actor.id = e.actor_id
-         LEFT JOIN users target ON target.id = e.target_id
-         LEFT JOIN tickets t    ON t.id = e.ticket_id
+         ${LIST_FROM}
          ${clause}
         ORDER BY e.created_at DESC, e.id DESC
         LIMIT ? OFFSET ?`,

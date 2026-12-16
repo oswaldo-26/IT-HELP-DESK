@@ -161,6 +161,10 @@ requester, respond-by and resolve-by times, and a link to the ticket. E-mails ar
 up one or both of these free services in `.env` (never commit `.env`, and never put real values in
 `.env.example`):
 
+On a ticket page, the IT head can also send a message directly to its assigned technician. The
+message is sent through the configured service with a `Re:` subject and recorded in the ticket
+history. The API accepts only the message; recipient and subject are taken from the ticket.
+
 | Service | Free limit | Settings | Works on Render free plan? |
 |---|---|---|---|
 | Gmail with [Nodemailer](https://nodemailer.com) | about 500 a day | `GMAIL_USER`, `GMAIL_APP_PASSWORD` | no, the ports it needs are blocked |

@@ -47,7 +47,7 @@ const ticketCode = (id) => `HD-${String(id).padStart(5, '0')}`;
 const BASE_SELECT = `
   SELECT t.*,
          r.name  AS requester_name,  r.email AS requester_email, r.department AS requester_department,
-         a.name  AS assignee_name,   a.email AS assignee_email
+         a.name  AS assignee_name,   a.email AS assignee_email, a.role AS assignee_role
     FROM tickets t
     JOIN users r ON r.id = t.requester_id
     LEFT JOIN users a ON a.id = t.assignee_id`;

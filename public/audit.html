@@ -18,10 +18,15 @@
     <main class="space-y-6 p-4 lg:p-8">
       <form id="filters" class="ticket-filters grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <div>
+          <label class="label" for="search">Search</label>
+          <input class="input" id="search" name="search" type="search" placeholder="Action, person, ticket, or detail">
+        </div>
+        <div>
           <label class="label" for="type">Activity</label>
           <select class="input" id="type" name="type">
             <option value="">All activity</option>
             <option value="tickets">Tickets</option>
+            <option value="technicians">Technician work</option>
             <option value="logins">Logins</option>
             <option value="accounts">User accounts</option>
             <option value="reports">Report exports</option>
